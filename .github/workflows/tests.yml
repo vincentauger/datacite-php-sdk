@@ -27,6 +27,13 @@ jobs:
         os: [ubuntu-latest]
         php: [8.4]
         dependency-version: [prefer-lowest, prefer-stable]
+        include:
+          - os: ubuntu-latest
+            php: 8.5
+            dependency-version: prefer-stable
+          - os: ubuntu-latest
+            php: 8.6
+            dependency-version: prefer-stable
 
     name: Tests P${{ matrix.php }} - ${{ matrix.os }} - ${{ matrix.dependency-version }}
 
@@ -39,6 +46,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: dom, mbstring, zip
+          ini-values: zend.assertions=1
           coverage: none
 
       - name: Get Composer cache directory
