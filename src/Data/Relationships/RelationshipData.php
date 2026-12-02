@@ -32,36 +32,45 @@ final readonly class RelationshipData
     public static function fromArray(array $data): self
     {
         assert(is_array($data['client']));
-        assert(is_array($data['provider']));
-        assert(is_array($data['media']));
-        assert(is_array($data['references']));
-        assert(is_array($data['citations']));
-        assert(is_array($data['parts']));
-        assert(is_array($data['partOf']));
-        assert(is_array($data['versions']));
-        assert(is_array($data['versionOf']));
-
         assert(is_array($data['client']['data']));
-        // Provider, media, references, citations, parts, partOf, versions, versionOf are optional
+
+        // Only client is always returned: list responses omit some or all of the others
+        $provider = $data['provider'] ?? [];
+        $media = $data['media'] ?? [];
+        $references = $data['references'] ?? [];
+        $citations = $data['citations'] ?? [];
+        $parts = $data['parts'] ?? [];
+        $partOf = $data['partOf'] ?? [];
+        $versions = $data['versions'] ?? [];
+        $versionOf = $data['versionOf'] ?? [];
+
+        assert(is_array($provider));
+        assert(is_array($media));
+        assert(is_array($references));
+        assert(is_array($citations));
+        assert(is_array($parts));
+        assert(is_array($partOf));
+        assert(is_array($versions));
+        assert(is_array($versionOf));
 
         /** @var array<string, mixed> $clientData */
         $clientData = $data['client']['data'];
-        /** @var array<string, mixed> $providerData */
-        $providerData = $data['provider']['data'] ?? null;
-        /** @var array<string, mixed> $mediaData */
-        $mediaData = $data['media']['data'] ?? null;
+        /** @var array<string, mixed>|null $providerData */
+        $providerData = $provider['data'] ?? null;
+        /** @var array<string, mixed>|null $mediaData */
+        $mediaData = $media['data'] ?? null;
         /** @var array<array<string, mixed>> $referencesData */
-        $referencesData = $data['references']['data'] ?? [];
+        $referencesData = $references['data'] ?? [];
         /** @var array<array<string, mixed>> $citationsData */
-        $citationsData = $data['citations']['data'] ?? [];
+        $citationsData = $citations['data'] ?? [];
         /** @var array<array<string, mixed>> $partsData */
-        $partsData = $data['parts']['data'] ?? [];
+        $partsData = $parts['data'] ?? [];
         /** @var array<array<string, mixed>> $partOfData */
-        $partOfData = $data['partOf']['data'] ?? [];
+        $partOfData = $partOf['data'] ?? [];
         /** @var array<array<string, mixed>> $versionsData */
-        $versionsData = $data['versions']['data'] ?? [];
+        $versionsData = $versions['data'] ?? [];
         /** @var array<array<string, mixed>> $versionOfData */
-        $versionOfData = $data['versionOf']['data'] ?? [];
+        $versionOfData = $versionOf['data'] ?? [];
 
         return new self(
             client: RelationshipClient::fromArray($clientData),
