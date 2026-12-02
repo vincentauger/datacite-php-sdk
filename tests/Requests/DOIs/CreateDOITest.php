@@ -6,6 +6,7 @@ use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use VincentAuger\DataCiteSdk\Data\CreateDOIInput;
+use VincentAuger\DataCiteSdk\Data\DOIData;
 use VincentAuger\DataCiteSdk\Data\Identifiers\NameIdentifier;
 use VincentAuger\DataCiteSdk\Data\Metadata\Creator;
 use VincentAuger\DataCiteSdk\Data\Metadata\ResourceType;
@@ -86,5 +87,12 @@ it('can create a doi via the member API endpoint', function (): void {
     $response = $client->send($request);
 
     expect($response->status())->toBe(201);
+
+    $doi = $response->dto();
+
+    // Drafts have not been registered yet, so DataCite returns "registered": null
+    expect($doi)->toBeInstanceOf(DOIData::class)
+        ->and($doi->state)->toBe('draft')
+        ->and($doi->registered)->toBeNull();
 
 });

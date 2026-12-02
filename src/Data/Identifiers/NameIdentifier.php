@@ -19,13 +19,16 @@ final readonly class NameIdentifier
      */
     public static function fromArray(array $data): self
     {
-        assert(is_string($data['nameIdentifier']) || $data['nameIdentifier'] === null);
-        assert(is_string($data['nameIdentifierScheme']) || $data['nameIdentifierScheme'] === null);
+        $nameIdentifier = $data['nameIdentifier'] ?? null;
+        $nameIdentifierScheme = $data['nameIdentifierScheme'] ?? null;
+
+        assert(is_string($nameIdentifier) || $nameIdentifier === null);
+        assert(is_string($nameIdentifierScheme) || $nameIdentifierScheme === null);
 
         return new self(
             schemeUri: isset($data['schemeUri']) && is_string($data['schemeUri']) ? $data['schemeUri'] : null,
-            nameIdentifier: $data['nameIdentifier'] ?? null,
-            nameIdentifierScheme: $data['nameIdentifierScheme'] ?? null,
+            nameIdentifier: $nameIdentifier,
+            nameIdentifierScheme: $nameIdentifierScheme,
         );
     }
 

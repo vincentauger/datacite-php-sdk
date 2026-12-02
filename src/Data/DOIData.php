@@ -26,7 +26,7 @@ use VincentAuger\DataCiteSdk\Data\Relationships\RelationshipData;
 final readonly class DOIData
 {
     /**
-     * @param  non-empty-array<Creator>  $creators  Mandatory: At least one creator required per DataCite schema
+     * @param  Creator[]  $creators  Mandatory per DataCite schema, but can be empty when a legacy record has no creator with a name
      * @param  non-empty-array<Title>  $titles  Mandatory: At least one title required per DataCite schema
      * @param  Identifier[]  $identifiers
      * @param  AlternateIdentifier[]  $alternateIdentifiers
@@ -53,7 +53,7 @@ final readonly class DOIData
         public ?string $suffix,
         public array $identifiers,
         public array $alternateIdentifiers,
-        public array $creators, // Mandatory: DataCite Property 2 (Creator) - must be non-empty
+        public array $creators, // Mandatory: DataCite Property 2 (Creator) - can be empty for legacy records
         public array $titles, // Mandatory: DataCite Property 3 (Title) - must be non-empty
         public PublisherData|string $publisher, // Mandatory: DataCite Property 4 (Publisher)
         public ContainerData $container,
@@ -111,11 +111,17 @@ final readonly class DOIData
 
         $attributes = $data['attributes'];
 
+        // List responses can omit these keys
+        $prefix = $attributes['prefix'] ?? null;
+        $suffix = $attributes['suffix'] ?? null;
+        $alternateIdentifiers = $attributes['alternateIdentifiers'] ?? [];
+        $xml = $attributes['xml'] ?? null;
+
         assert(is_string($attributes['doi']));
-        assert(is_string($attributes['prefix']) || $attributes['prefix'] === null);
-        assert(is_string($attributes['suffix']) || $attributes['suffix'] === null);
+        assert(is_string($prefix) || $prefix === null);
+        assert(is_string($suffix) || $suffix === null);
         assert(is_array($attributes['identifiers']));
-        assert(is_array($attributes['alternateIdentifiers']) || $attributes['alternateIdentifiers'] === null);
+        assert(is_array($alternateIdentifiers));
         assert(is_array($attributes['creators']));
         assert(is_array($attributes['titles']));
         assert(is_array($attributes['container']));
@@ -132,7 +138,7 @@ final readonly class DOIData
         assert(is_array($attributes['descriptions']));
         assert(is_array($attributes['geoLocations']));
         assert(is_array($attributes['fundingReferences']));
-        assert(is_string($attributes['xml']) || $attributes['xml'] === null);
+        assert(is_string($xml) || $xml === null);
         assert(is_string($attributes['url']));
         assert(is_numeric($attributes['metadataVersion']));
         assert(is_string($attributes['schemaVersion']) || $attributes['schemaVersion'] === null);
@@ -150,14 +156,14 @@ final readonly class DOIData
         assert(is_numeric($attributes['versionCount']));
         assert(is_numeric($attributes['versionOfCount']));
         assert(is_string($attributes['created']));
-        assert(is_string($attributes['registered']));
+        assert(is_string($attributes['registered']) || $attributes['registered'] === null);
         assert(is_string($attributes['published']) || $attributes['published'] === null);
         assert(is_string($attributes['updated']));
 
         /** @var array<array<string, mixed>> $identifiersData */
         $identifiersData = $attributes['identifiers'];
         /** @var array<array<string, mixed>> $alternateIdentifiersData */
-        $alternateIdentifiersData = $attributes['alternateIdentifiers'] ?? [];
+        $alternateIdentifiersData = $alternateIdentifiers;
         /** @var array<array<string, mixed>> $creatorsData */
         $creatorsData = $attributes['creators'];
         /** @var array<array<string, mixed>> $titlesData */
@@ -211,7 +217,6 @@ final readonly class DOIData
             ),
             fn (?Creator $creator): bool => $creator instanceof Creator
         ));
-        assert($creators !== [], 'At least one creator is required');
 
         $titles = array_map(
             Title::fromArray(...),
@@ -223,8 +228,8 @@ final readonly class DOIData
             id: $data['id'],
             type: $data['type'],
             doi: $attributes['doi'],
-            prefix: $attributes['prefix'] ?? null,
-            suffix: $attributes['suffix'] ?? null,
+            prefix: $prefix,
+            suffix: $suffix,
             identifiers: array_map(
                 Identifier::fromArray(...),
                 $identifiersData
@@ -285,7 +290,7 @@ final readonly class DOIData
                 FundingReference::fromArray(...),
                 $fundingReferencesData
             ),
-            xml: $attributes['xml'] ?? null,
+            xml: $xml,
             url: $attributes['url'],
             contentUrl: isset($attributes['contentUrl']) && is_string($attributes['contentUrl']) ? $attributes['contentUrl'] : null,
             metadataVersion: (int) $attributes['metadataVersion'],
