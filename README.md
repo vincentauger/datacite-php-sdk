@@ -264,6 +264,24 @@ $request = new GetRepository('DATACITE.DATACITE');
 $response = $datacite->send($request);
 ```
 
+### Check a Repository's Credentials
+
+DataCite doesn't reject wrong credentials on ordinary reads: it treats them as anonymous. To check a
+Repository ID and password before you store them, use `checkCredentials()`. It calls `POST /token`, works
+with the public client and never returns the token.
+
+```php
+try {
+    if (! $datacite->checkCredentials('datacite.example', $password)) {
+        // Wrong Repository ID or password (DataCite answered 400)
+    }
+} catch (\Saloon\Exceptions\Request\RequestException|\Saloon\Exceptions\Request\FatalRequestException $e) {
+    // DataCite is unreachable or answered with an error (e.g. 5xx)
+}
+```
+
+An empty Repository ID or password throws an `InvalidArgumentException` before any request is sent.
+
 ---
 
 ## Convenience Methods
@@ -286,6 +304,7 @@ $datacite->getEvent(string $eventId): Response
 
 // Repositories
 $datacite->getRepository(string $id): Response
+$datacite->checkCredentials(string $repositoryId, string $password): bool
 ```
 
 **When to use convenience methods:**
@@ -492,6 +511,7 @@ Endpoints that modify data (POST, PUT, DELETE) use the `RequiresMemberAuth` trai
 ### Repositories
 
 - ✅ `GET /repositories/{id}` - Get a single Repository
+- ✅ `POST /token` - Check a Repository's credentials (`checkCredentials()`; the token is discarded)
 
 ---
 
