@@ -7,7 +7,7 @@ A modern PHP SDK for the [DataCite REST API](https://support.datacite.org/docs/a
 
 ## Features
 
-- ✅ **Modern PHP 8.4+** - Typed properties, readonly classes, enums, and constructor property promotion
+- ✅ **Modern PHP 8.5+** - Typed properties, readonly classes, enums, and constructor property promotion
 - ✅ **Full DOI Management** - Create, read, update, delete, and search DOI records
 - ✅ **DataCite Events** - Query and retrieve usage events for DOIs
 - ✅ **Advanced Query Builder** - Fluent interface for complex searches with boolean logic
@@ -26,7 +26,7 @@ composer require vincentauger/datacite-php-sdk
 
 **Requirements:**
 
-- PHP 8.4+
+- PHP 8.5+
 - Composer
 
 ---

@@ -20,6 +20,7 @@ final class GetRepository extends Request
 {
     use CreatesDtoFromResponse;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     /**

@@ -19,6 +19,7 @@ final class GetDOIActivities extends Request
     use CreatesDtoFromResponse;
     use HasAdditionalInformation;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     public function __construct(private string $doi) {}

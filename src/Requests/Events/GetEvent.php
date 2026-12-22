@@ -19,6 +19,7 @@ final class GetEvent extends Request
 {
     use CreatesDtoFromResponse;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     public function __construct(private string $id) {}

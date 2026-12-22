@@ -23,6 +23,7 @@ final class ListDOIs extends Request
     use HasSamplingParams;
     use HasSortParams;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     private ?QueryBuilder $queryBuilder = null;
