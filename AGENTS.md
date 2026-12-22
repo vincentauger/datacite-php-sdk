@@ -6,7 +6,7 @@ This is a modern PHP SDK for the DataCite REST API platform, built for maintaina
 
 ## Core Rules
 
-- Use PHP 8.4+ syntax only
+- Use PHP 8.5+ syntax only
 - Add `declare(strict_types=1);` to every PHP file
 - Make all classes final unless inheritance is required
 - Use readonly properties wherever possible

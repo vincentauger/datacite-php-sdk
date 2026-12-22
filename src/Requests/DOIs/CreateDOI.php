@@ -25,6 +25,7 @@ final class CreateDOI extends Request implements HasBody
     use HasJsonBody;
     use RequiresMemberAuth;
 
+    #[\Override]
     protected Method $method = Method::POST;
 
     public function __construct(private readonly CreateDOIInput $doiInput) {}

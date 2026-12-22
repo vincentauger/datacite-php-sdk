@@ -25,6 +25,7 @@ final class UpdateDOI extends Request implements HasBody
     use HasJsonBody;
     use RequiresMemberAuth;
 
+    #[\Override]
     protected Method $method = Method::PUT;
 
     public function __construct(private readonly string $doi, private readonly UpdateDOIInput $doiInput) {}

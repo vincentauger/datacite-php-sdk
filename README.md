@@ -7,7 +7,7 @@ A modern PHP SDK for the [DataCite REST API](https://support.datacite.org/docs/a
 
 ## Features
 
-- ✅ **Modern PHP 8.4+** - Typed properties, readonly classes, enums, and constructor property promotion
+- ✅ **Modern PHP 8.5+** - Typed properties, readonly classes, enums, and constructor property promotion
 - ✅ **Full DOI Management** - Create, read, update, delete, and search DOI records
 - ✅ **DataCite Events** - Query and retrieve usage events for DOIs
 - ✅ **Advanced Query Builder** - Fluent interface for complex searches with boolean logic
@@ -26,7 +26,7 @@ composer require vincentauger/datacite-php-sdk
 
 **Requirements:**
 
-- PHP 8.4+
+- PHP 8.5+
 - Composer
 
 ---
@@ -240,6 +240,30 @@ $request = new GetEvent('event-id-here');
 $response = $datacite->send($request);
 ```
 
+### Get a Single Repository
+
+```php
+// Quick way (convenience method). The ID is case-insensitive.
+$response = $datacite->getRepository('datacite.datacite');
+
+if ($response->status() === 404) {
+    // Repository does not exist
+}
+
+/** @var \VincentAuger\DataCiteSdk\Data\RepositoryData $repository */
+$repository = $response->dtoOrFail();
+
+echo $repository->name;              // 'DataCite'
+echo $repository->clientType->value; // 'repository'
+print_r($repository->prefixIds);     // ['10.14454', '10.25492']
+
+// Or use request object
+use VincentAuger\DataCiteSdk\Requests\Repositories\GetRepository;
+
+$request = new GetRepository('DATACITE.DATACITE');
+$response = $datacite->send($request);
+```
+
 ---
 
 ## Convenience Methods
@@ -259,6 +283,9 @@ $datacite->deleteDOI(string $doi): Response
 
 // Events
 $datacite->getEvent(string $eventId): Response
+
+// Repositories
+$datacite->getRepository(string $id): Response
 ```
 
 **When to use convenience methods:**
@@ -384,6 +411,7 @@ $doi = $request->createDtoFromResponse($response);
 | `GetDOIActivities` | `DOIActivitiesData` | DOI activity log |
 | `GetEvent` | `EventData` | Single event response |
 | `ListEvents` | `ListEventData` | Paginated event list |
+| `GetRepository` | `RepositoryData` | Single Repository response |
 
 **Example with proper typing:**
 
@@ -460,6 +488,10 @@ Endpoints that modify data (POST, PUT, DELETE) use the `RequiresMemberAuth` trai
 
 - ✅ `GET /events` - List events with filtering
 - ✅ `GET /events/{id}` - Get a single event
+
+### Repositories
+
+- ✅ `GET /repositories/{id}` - Get a single Repository
 
 ---
 

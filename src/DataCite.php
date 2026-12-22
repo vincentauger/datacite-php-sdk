@@ -144,4 +144,14 @@ final class DataCite extends Connector
     {
         return $this->send(new Requests\Events\GetEvent($eventId));
     }
+
+    /**
+     * Get a Repository by ID
+     *
+     * @param  string  $id  The Repository ID (e.g., 'datacite.datacite'; case-insensitive)
+     */
+    public function getRepository(string $id): Response
+    {
+        return $this->send(new Requests\Repositories\GetRepository($id));
+    }
 }

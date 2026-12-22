@@ -66,7 +66,7 @@ composer refactor       # Apply Rector refactoring
 
 This project follows strict PHP standards to ensure maintainability and quality:
 
-- **PHP 8.4+** syntax only
+- **PHP 8.5+** syntax only
 - `declare(strict_types=1)` in every PHP file
 - All classes are `final` unless inheritance is required
 - DTOs use `readonly` properties with constructor property promotion

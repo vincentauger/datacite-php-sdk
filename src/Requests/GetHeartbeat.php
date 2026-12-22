@@ -9,6 +9,7 @@ use Saloon\Http\Request;
 
 final class GetHeartbeat extends Request
 {
+    #[\Override]
     protected Method $method = Method::GET;
 
     public function resolveEndpoint(): string

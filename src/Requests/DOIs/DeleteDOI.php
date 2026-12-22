@@ -17,6 +17,7 @@ final class DeleteDOI extends Request
 {
     use RequiresMemberAuth;
 
+    #[\Override]
     protected Method $method = Method::DELETE;
 
     public function __construct(private readonly string $doi) {}

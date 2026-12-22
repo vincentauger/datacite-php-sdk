@@ -22,7 +22,7 @@
         "source": "https://github.com/vincentauger/datacite-php-sdk"
     },
     "require": {
-        "php": "^8.4.0",
+        "php": "^8.5.0",
         "saloonphp/saloon": "^4.0"
     },
     "require-dev": {

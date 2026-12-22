@@ -23,6 +23,7 @@ final class ListEvents extends Request
     use CreatesDtoFromResponse;
     use HasPaginationParams;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     /**
