@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace VincentAuger\DataCiteSdk;
 
 use Saloon\Contracts\Authenticator;
+use Saloon\Exceptions\Request\FatalRequestException;
+use Saloon\Exceptions\Request\RequestException;
 use Saloon\Http\Auth\BasicAuthenticator;
 use Saloon\Http\Connector;
 use Saloon\Http\Response;
@@ -153,5 +155,37 @@ final class DataCite extends Connector
     public function getRepository(string $id): Response
     {
         return $this->send(new Requests\Repositories\GetRepository($id));
+    }
+
+    /**
+     * Check that a Repository ID and password are accepted by DataCite
+     *
+     * Works on the public API: the credentials go in the request body. The
+     * token DataCite returns is thrown away.
+     *
+     * @param  string  $repositoryId  The Repository ID (e.g., 'datacite.datacite')
+     * @param  string  $password  The Repository password
+     * @return bool true when the credentials are correct, false when DataCite rejects them
+     *
+     * @throws \InvalidArgumentException when the Repository ID or password is empty
+     * @throws RequestException on any other error response (e.g. 5xx)
+     * @throws FatalRequestException when DataCite can't be reached
+     * @throws \UnexpectedValueException on any other unexpected status
+     */
+    public function checkCredentials(string $repositoryId, #[\SensitiveParameter] string $password): bool
+    {
+        $response = $this->send(new Requests\Auth\CheckCredentials($repositoryId, $password));
+
+        if ($response->status() === 200) {
+            return true;
+        }
+
+        if ($response->status() === 400) {
+            return false;
+        }
+
+        $response->throw();
+
+        throw new \UnexpectedValueException('Unexpected status '.$response->status().' from POST /token.');
     }
 }

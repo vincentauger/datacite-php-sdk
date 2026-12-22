@@ -1,0 +1,30 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Date": "Tue, 22 Dec 2026 20:43:01 GMT",
+        "Content-Type": "application\/json; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Status": "200 OK",
+        "x-anonymous-consumer": "true",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "vary": "Accept,X-Requested-With,Accept-Encoding",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0",
+        "x-request-id": "fa401744-8c85-4d33-8365-c8d3f503b163",
+        "etag": "W\/\"182f79358a1c503b26c89b99c47f7968\"",
+        "x-frame-options": "SAMEORIGIN",
+        "x-runtime": "0.012476",
+        "x-content-type-options": "nosniff",
+        "X-Powered-By": "Phusion Passenger(R) 6.2.1",
+        "Server": "nginx\/1.28.3 + Phusion Passenger(R) 6.2.1",
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Accept,Access-Control-Allow-Origin,Access-Control-Expose-Headers,Access-Control-Allow-Methods,Access-Control-Allow-Headers,Authorization,Cache-Control,Content-Type,DNT,If-Modified-Since,Keep-Alive,Origin,User-Agent,X-Mx-ReqToken,X-Requested-With",
+        "Access-Control-Expose-Headers": "Authorization",
+        "X-LupoVersion": "5.99"
+    },
+    "data": "{\"access_token\":\"REDACTED\",\"expires_in\":2592000}",
+    "context": []
+}
