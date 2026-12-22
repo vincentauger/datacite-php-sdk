@@ -22,11 +22,19 @@ final class GetRepository extends Request
 
     protected Method $method = Method::GET;
 
-    public function __construct(private readonly string $id) {}
+    /**
+     * @throws \InvalidArgumentException when the ID is empty
+     */
+    public function __construct(private readonly string $id)
+    {
+        if (trim($this->id) === '') {
+            throw new \InvalidArgumentException('Repository ID must not be empty.');
+        }
+    }
 
     public function resolveEndpoint(): string
     {
-        return '/repositories/'.$this->id;
+        return '/repositories/'.rawurlencode($this->id);
     }
 
     public function createDtoFromResponse(Response $response): RepositoryData

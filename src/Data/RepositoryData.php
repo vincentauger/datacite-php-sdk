@@ -70,7 +70,10 @@ final readonly class RepositoryData
         assert(is_string($attributes['name']));
         assert(is_string($alternateName) || $alternateName === null);
         assert(is_bool($attributes['isActive']));
-        assert(is_string($attributes['clientType']));
+        $clientType = $attributes['clientType'] ?? null;
+        if (! is_string($clientType)) {
+            throw new \UnexpectedValueException('Repository response is missing a string clientType.');
+        }
         assert(is_string($domains));
         assert(is_string($url) || $url === null);
         assert(is_string($re3data) || $re3data === null);
@@ -106,7 +109,7 @@ final readonly class RepositoryData
             name: $attributes['name'],
             alternateName: $alternateName,
             isActive: $attributes['isActive'],
-            clientType: ClientType::from($attributes['clientType']),
+            clientType: ClientType::from($clientType),
             domains: $domains,
             url: $url,
             re3data: $re3data,

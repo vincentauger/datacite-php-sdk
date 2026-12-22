@@ -57,6 +57,31 @@ it('returns 404 for an unknown repository', function (): void {
         ->and(fn () => $response->dtoOrFail())->toThrow(LogicException::class);
 });
 
+it('rejects an empty repository ID', function (string $id): void {
+    expect(fn (): GetRepository => new GetRepository($id))->toThrow(InvalidArgumentException::class);
+})->with(['', '   ']);
+
+it('url-encodes the repository ID', function (): void {
+    expect(new GetRepository('x?query=foo')->resolveEndpoint())->toBe('/repositories/x%3Fquery%3Dfoo')
+        ->and(new GetRepository('datacite.datacite')->resolveEndpoint())->toBe('/repositories/datacite.datacite');
+});
+
+it('throws a clear error when clientType is null', function (): void {
+    expect(fn (): RepositoryData => RepositoryData::fromArray([
+        'data' => [
+            'id' => 'example.repo',
+            'attributes' => [
+                'symbol' => 'EXAMPLE.REPO',
+                'name' => 'Example',
+                'isActive' => true,
+                'clientType' => null,
+                'created' => '2020-01-01T00:00:00.000Z',
+                'updated' => '2020-01-02T00:00:00.000Z',
+            ],
+        ],
+    ]))->toThrow(UnexpectedValueException::class);
+});
+
 it('tolerates missing optional fields', function (): void {
 
     $repository = RepositoryData::fromArray([
