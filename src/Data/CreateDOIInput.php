@@ -42,6 +42,7 @@ final readonly class CreateDOIInput
      * @param  array<Description>|null  $descriptions
      * @param  array<GeoLocation>|null  $geoLocations
      * @param  array<FundingReference>|null  $fundingReferences
+     * @param  list<string>|null  $contentUrl
      */
     public function __construct(
         public string $prefix,
@@ -67,7 +68,7 @@ final readonly class CreateDOIInput
         public ?array $descriptions = null,
         public ?array $geoLocations = null,
         public ?array $fundingReferences = null,
-        public ?string $contentUrl = null,
+        public ?array $contentUrl = null,
     ) {}
 
     /**

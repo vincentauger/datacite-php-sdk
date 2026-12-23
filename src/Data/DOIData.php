@@ -41,6 +41,7 @@ final readonly class DOIData
      * @param  Description[]  $descriptions
      * @param  GeoLocation[]  $geoLocations
      * @param  FundingReference[]  $fundingReferences
+     * @param  list<string>|null  $contentUrl  DataCite returns null when there is no content URL
      * @param  array<string, int>  $viewsOverTime
      * @param  array<string, int>  $downloadsOverTime
      * @param  array<string, int>  $citationsOverTime
@@ -74,7 +75,7 @@ final readonly class DOIData
         public array $fundingReferences,
         public ?string $xml,
         public string $url,
-        public ?string $contentUrl,
+        public ?array $contentUrl,
         public int $metadataVersion,
         public ?string $schemaVersion,
         public string $source,
@@ -116,6 +117,7 @@ final readonly class DOIData
         $suffix = $attributes['suffix'] ?? null;
         $alternateIdentifiers = $attributes['alternateIdentifiers'] ?? [];
         $xml = $attributes['xml'] ?? null;
+        $contentUrlData = $attributes['contentUrl'] ?? null;
 
         assert(is_string($attributes['doi']));
         assert(is_string($prefix) || $prefix === null);
@@ -140,6 +142,7 @@ final readonly class DOIData
         assert(is_array($attributes['fundingReferences']));
         assert(is_string($xml) || $xml === null);
         assert(is_string($attributes['url']));
+        assert(is_array($contentUrlData) || $contentUrlData === null);
         assert(is_numeric($attributes['metadataVersion']));
         assert(is_string($attributes['schemaVersion']) || $attributes['schemaVersion'] === null);
         assert(is_string($attributes['source']));
@@ -224,6 +227,15 @@ final readonly class DOIData
         );
         assert($titles !== [], 'At least one title is required');
 
+        $contentUrl = $contentUrlData === null ? null : array_values(array_map(
+            static function (mixed $url): string {
+                assert(is_string($url));
+
+                return $url;
+            },
+            $contentUrlData,
+        ));
+
         return new self(
             id: $data['id'],
             type: $data['type'],
@@ -292,7 +304,7 @@ final readonly class DOIData
             ),
             xml: $xml,
             url: $attributes['url'],
-            contentUrl: isset($attributes['contentUrl']) && is_string($attributes['contentUrl']) ? $attributes['contentUrl'] : null,
+            contentUrl: $contentUrl,
             metadataVersion: (int) $attributes['metadataVersion'],
             schemaVersion: $attributes['schemaVersion'] ?? null,
             source: $attributes['source'],
@@ -338,6 +350,10 @@ final readonly class DOIData
 
         if ($this->url !== '' && $this->url !== '0') {
             $attributes['url'] = $this->url;
+        }
+
+        if ($this->contentUrl !== null) {
+            $attributes['contentUrl'] = $this->contentUrl;
         }
 
         if ($this->prefix !== '' && $this->prefix !== '0') {

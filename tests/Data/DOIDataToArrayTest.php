@@ -95,6 +95,62 @@ test('Title can be serialized to array', function (): void {
     ]);
 });
 
+test('DOIData reads and serializes several content URLs', function (): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/getdoi.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    $responseData['data']['attributes']['contentUrl'] = [
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ];
+
+    $doiData = DOIData::fromArray($responseData['data']);
+
+    expect($doiData->contentUrl)->toBe([
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ]);
+
+    expect($doiData->toArray()['data']['attributes']['contentUrl'])->toBe([
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ]);
+});
+
+test('DOIData accepts a null content URL and omits it when serializing', function (): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/getdoi.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    $responseData['data']['attributes']['contentUrl'] = null;
+
+    $doiData = DOIData::fromArray($responseData['data']);
+
+    expect($doiData->contentUrl)->toBeNull()
+        ->and($doiData->toArray()['data']['attributes'])->not->toHaveKey('contentUrl');
+});
+
+test('DOIData accepts a missing content URL', function (): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/getdoi.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    unset($responseData['data']['attributes']['contentUrl']);
+
+    expect(DOIData::fromArray($responseData['data'])->contentUrl)->toBeNull();
+});
+
+test('DOIData rejects a content URL list with non-string entries', function (): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/getdoi.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    $responseData['data']['attributes']['contentUrl'] = ['https://example.com/data.csv', 42];
+
+    expect(fn (): DOIData => DOIData::fromArray($responseData['data']))->toThrow(AssertionError::class);
+});
+
 test('DOIData toArray omits empty arrays', function (): void {
     $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/getdoi.json');
     $fixtureData = json_decode($fixtureJson, true);
