@@ -156,6 +156,19 @@ $request = new CreateDOI($input);
 $response = $datacite->send($request);
 ```
 
+A draft needs only a prefix (DataCite generates the suffix) or a full DOI. The other properties can be added later with an update.
+
+```php
+$draft = $datacite->createDOI(new CreateDOIInput(prefix: '10.5438'))->dto();
+
+$draft->doi;             // e.g. "10.5438/3s08-6j68"
+$draft->url;             // null
+$draft->titles;          // []
+$draft->publisher;       // null
+$draft->publicationYear; // null
+$draft->types;           // null
+```
+
 ### Update a DOI
 
 ```php

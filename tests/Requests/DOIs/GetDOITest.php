@@ -116,6 +116,37 @@ it('cant get a doi via the member API', function (): void {
     expect($doi->types->resourceTypeGeneral)->toBe(ResourceTypeGeneral::DATASET);
 });
 
+it('can read a bare draft via the member API', function (string $assertions): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('member/getdoi/bare_draft'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $response = $client->send(new GetDOI('10.82785/sdk-issue10-e9b2bc'));
+
+    expect($response->status())->toBe(200);
+
+    /** @var DOIData $doi */
+    $doi = withAssertions($assertions, fn (): mixed => $response->dto());
+
+    expect($doi)->toBeInstanceOf(DOIData::class)
+        ->and($doi->doi)->toBe('10.82785/sdk-issue10-e9b2bc')
+        ->and($doi->state)->toBe('draft')
+        ->and($doi->url)->toBeNull()
+        ->and($doi->types)->toBeNull()
+        ->and($doi->publicationYear)->toBeNull()
+        ->and($doi->publisher)->toBeNull()
+        ->and($doi->titles)->toBe([])
+        ->and($doi->xml)->toBeNull();
+
+})->with([
+    'assertions on' => '1',
+    'assertions off' => '0',
+]);
+
 it('can get a doi with affiliation and publisher info via the public API', function (): void {
 
     $mockClient = new MockClient([

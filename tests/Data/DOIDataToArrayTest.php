@@ -31,6 +31,42 @@ test('it can serialize a simple DOI to array', function (): void {
         ->and($serialized['data']['attributes'])->toHaveKey('publicationYear');
 });
 
+test('DOIData toArray leaves out what a bare draft does not have', function (): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/member/getdoi/bare_draft.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    $attributes = DOIData::fromArray($responseData['data'])->toArray()['data']['attributes'];
+
+    expect($attributes['doi'])->toBe('10.82785/sdk-issue10-e9b2bc')
+        ->and($attributes)->not->toHaveKeys(['url', 'types', 'publicationYear', 'publisher', 'titles']);
+});
+
+test('DOIData reads a draft response with url, types, publicationYear, publisher and titles missing', function (string $assertions): void {
+    $fixtureJson = file_get_contents(__DIR__.'/../Fixtures/Saloon/member/getdoi/bare_draft.json');
+    $fixtureData = json_decode($fixtureJson, true);
+    $responseData = json_decode((string) $fixtureData['data'], true);
+
+    unset(
+        $responseData['data']['attributes']['url'],
+        $responseData['data']['attributes']['types'],
+        $responseData['data']['attributes']['publicationYear'],
+        $responseData['data']['attributes']['publisher'],
+        $responseData['data']['attributes']['titles'],
+    );
+
+    $doi = withAssertions($assertions, fn (): DOIData => DOIData::fromArray($responseData['data']));
+
+    expect($doi->url)->toBeNull()
+        ->and($doi->types)->toBeNull()
+        ->and($doi->publicationYear)->toBeNull()
+        ->and($doi->publisher)->toBeNull()
+        ->and($doi->titles)->toBe([]);
+})->with([
+    'assertions on' => '1',
+    'assertions off' => '0',
+]);
+
 test('Creator can be serialized to array', function (): void {
     $affiliation = new Affiliation(
         name: 'Example University',

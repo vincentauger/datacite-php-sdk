@@ -1,0 +1,31 @@
+{
+    "statusCode": 201,
+    "headers": {
+        "Date": "Wed, 23 Dec 2026 19:36:13 GMT",
+        "Content-Type": "application\/json; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Status": "201 Created",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "vary": "Accept,X-Requested-With,Accept-Encoding",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0",
+        "x-credential-username": "mpqm.qldnec",
+        "x-request-id": "ee9e9f6b-310f-4990-8c35-2564d75623de",
+        "location": "https:\/\/api.test.datacite.org\/dois\/19701895",
+        "etag": "W\/\"63a341618dee4267b31eef47c2367bf0\"",
+        "x-frame-options": "SAMEORIGIN",
+        "x-runtime": "0.069152",
+        "x-content-type-options": "nosniff",
+        "X-Powered-By": "Phusion Passenger(R) 6.2.1",
+        "Server": "nginx\/1.28.3 + Phusion Passenger(R) 6.2.1",
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Accept,Access-Control-Allow-Origin,Access-Control-Expose-Headers,Access-Control-Allow-Methods,Access-Control-Allow-Headers,Authorization,Cache-Control,Content-Type,DNT,If-Modified-Since,Keep-Alive,Origin,User-Agent,X-Mx-ReqToken,X-Requested-With",
+        "Access-Control-Expose-Headers": "Authorization",
+        "X-LupoVersion": "5.99"
+    },
+    "data": "{\"data\":{\"id\":\"10.82785\/3s08-6j68\",\"type\":\"dois\",\"attributes\":{\"doi\":\"10.82785\/3s08-6j68\",\"prefix\":\"10.82785\",\"suffix\":\"3s08-6j68\",\"identifiers\":[],\"alternateIdentifiers\":[],\"creators\":[],\"titles\":[],\"publisher\":null,\"container\":{},\"publicationYear\":null,\"subjects\":[],\"contributors\":[],\"dates\":[],\"language\":null,\"types\":{},\"relatedIdentifiers\":[],\"relatedItems\":[],\"sizes\":[],\"formats\":[],\"version\":null,\"rightsList\":[],\"descriptions\":[],\"geoLocations\":[],\"fundingReferences\":[],\"xml\":null,\"url\":null,\"contentUrl\":null,\"metadataVersion\":0,\"schemaVersion\":null,\"source\":\"api\",\"isActive\":false,\"state\":\"draft\",\"reason\":null,\"landingPage\":null,\"viewCount\":0,\"viewsOverTime\":[],\"downloadCount\":0,\"downloadsOverTime\":[],\"referenceCount\":0,\"citationCount\":0,\"citationsOverTime\":[],\"partCount\":0,\"partOfCount\":0,\"versionCount\":0,\"versionOfCount\":0,\"created\":\"2026-12-23T19:36:13.000Z\",\"registered\":null,\"published\":\"\",\"updated\":\"2026-12-23T19:36:13.000Z\"},\"relationships\":{\"client\":{\"data\":{\"id\":\"mpqm.qldnec\",\"type\":\"clients\"}},\"provider\":{\"data\":{\"id\":\"mpqm\",\"type\":\"providers\"}},\"media\":{\"data\":{\"id\":\"10.82785\/3s08-6j68\",\"type\":\"media\"}},\"references\":{\"data\":[]},\"citations\":{\"data\":[]},\"parts\":{\"data\":[]},\"partOf\":{\"data\":[]},\"versions\":{\"data\":[]},\"versionOf\":{\"data\":[]}}}}",
+    "context": []
+}

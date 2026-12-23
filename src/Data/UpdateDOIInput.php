@@ -172,7 +172,7 @@ final readonly class UpdateDOIInput
             $data['contentUrl'] = $this->contentUrl;
         }
 
-        if (empty($data)) {
+        if ($data === []) {
             throw new \InvalidArgumentException('At least one field must be set for UpdateDOIInput');
         }
 

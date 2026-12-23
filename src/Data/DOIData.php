@@ -27,7 +27,7 @@ final readonly class DOIData
 {
     /**
      * @param  Creator[]  $creators  Mandatory per DataCite schema, but can be empty when a legacy record has no creator with a name
-     * @param  non-empty-array<Title>  $titles  Mandatory: At least one title required per DataCite schema
+     * @param  Title[]  $titles  Mandatory per DataCite schema, but empty for a draft created without titles
      * @param  Identifier[]  $identifiers
      * @param  AlternateIdentifier[]  $alternateIdentifiers
      * @param  Subject[]  $subjects
@@ -54,15 +54,15 @@ final readonly class DOIData
         public array $identifiers,
         public array $alternateIdentifiers,
         public array $creators, // Mandatory: DataCite Property 2 (Creator) - can be empty for legacy records
-        public array $titles, // Mandatory: DataCite Property 3 (Title) - must be non-empty
-        public PublisherData|string $publisher, // Mandatory: DataCite Property 4 (Publisher)
+        public array $titles, // Mandatory: DataCite Property 3 (Title) - empty for a bare draft
+        public PublisherData|string|null $publisher, // Mandatory: DataCite Property 4 (Publisher) - null for a bare draft
         public ContainerData $container,
-        public int $publicationYear, // Mandatory: DataCite Property 5 (PublicationYear)
+        public ?int $publicationYear, // Mandatory: DataCite Property 5 (PublicationYear) - null for a bare draft
         public array $subjects,
         public array $contributors,
         public array $dates,
         public ?string $language,
-        public ResourceType $types, // Mandatory: DataCite Property 10 (ResourceType)
+        public ?ResourceType $types, // Mandatory: DataCite Property 10 (ResourceType) - null for a bare draft
         public array $relatedIdentifiers,
         public array $relatedItems,
         public array $sizes,
@@ -73,7 +73,7 @@ final readonly class DOIData
         public array $geoLocations,
         public array $fundingReferences,
         public ?string $xml,
-        public string $url,
+        public ?string $url, // null for a draft created without a URL
         public ?string $contentUrl,
         public int $metadataVersion,
         public ?string $schemaVersion,
@@ -117,19 +117,29 @@ final readonly class DOIData
         $alternateIdentifiers = $attributes['alternateIdentifiers'] ?? [];
         $xml = $attributes['xml'] ?? null;
 
+        // A bare draft (created with only a prefix or a DOI) has no url, types, publicationYear
+        // or publisher and no titles. These are read without relying on assert(), so that the
+        // result is the same whether zend.assertions is on or off.
+        $url = $attributes['url'] ?? null;
+        $publicationYear = $attributes['publicationYear'] ?? null;
+        $publisher = $attributes['publisher'] ?? null;
+        $types = $attributes['types'] ?? null;
+        $titlesData = $attributes['titles'] ?? [];
+
         assert(is_string($attributes['doi']));
         assert(is_string($prefix) || $prefix === null);
         assert(is_string($suffix) || $suffix === null);
         assert(is_array($attributes['identifiers']));
         assert(is_array($alternateIdentifiers));
         assert(is_array($attributes['creators']));
-        assert(is_array($attributes['titles']));
+        assert(is_array($titlesData));
         assert(is_array($attributes['container']));
-        assert(is_numeric($attributes['publicationYear']));
+        assert(is_numeric($publicationYear) || $publicationYear === null);
+        assert(is_string($publisher) || is_array($publisher) || $publisher === null);
         assert(is_array($attributes['subjects']));
         assert(is_array($attributes['contributors']));
         assert(is_array($attributes['dates']));
-        assert(is_array($attributes['types']));
+        assert(is_array($types) || $types === null);
         assert(is_array($attributes['relatedIdentifiers']));
         assert(is_array($attributes['relatedItems']));
         assert(is_array($attributes['sizes']));
@@ -139,7 +149,7 @@ final readonly class DOIData
         assert(is_array($attributes['geoLocations']));
         assert(is_array($attributes['fundingReferences']));
         assert(is_string($xml) || $xml === null);
-        assert(is_string($attributes['url']));
+        assert(is_string($url) || $url === null);
         assert(is_numeric($attributes['metadataVersion']));
         assert(is_string($attributes['schemaVersion']) || $attributes['schemaVersion'] === null);
         assert(is_string($attributes['source']));
@@ -166,8 +176,6 @@ final readonly class DOIData
         $alternateIdentifiersData = $alternateIdentifiers;
         /** @var array<array<string, mixed>> $creatorsData */
         $creatorsData = $attributes['creators'];
-        /** @var array<array<string, mixed>> $titlesData */
-        $titlesData = $attributes['titles'];
         /** @var array<string, mixed> $containerData */
         $containerData = $attributes['container'];
         /** @var array<array<string, mixed>> $subjectsData */
@@ -176,8 +184,6 @@ final readonly class DOIData
         $contributorsData = $attributes['contributors'];
         /** @var array<array<string, mixed>> $datesData */
         $datesData = $attributes['dates'];
-        /** @var array<string, mixed> $typesData */
-        $typesData = $attributes['types'];
         /** @var array<array<string, mixed>> $relatedIdentifiersData */
         $relatedIdentifiersData = $attributes['relatedIdentifiers'];
         /** @var array<array<string, mixed>> $relatedItemsData */
@@ -204,10 +210,18 @@ final readonly class DOIData
         $relationshipsData = $data['relationships'];
 
         $publisherData = null;
-        if (is_array($attributes['publisher'])) {
-            /** @var array<string, mixed> $publisherArray */
-            $publisherArray = $attributes['publisher'];
-            $publisherData = PublisherData::fromArray($publisherArray);
+        if (is_array($publisher)) {
+            /** @var array<string, mixed> $publisher */
+            $publisherData = PublisherData::fromArray($publisher);
+        } elseif (is_string($publisher) && $publisher !== '') {
+            $publisherData = $publisher;
+        }
+
+        // A draft without types comes back with "types": {}
+        $typesData = null;
+        if (is_array($types) && is_string($types['resourceTypeGeneral'] ?? null)) {
+            /** @var array<string, mixed> $types */
+            $typesData = ResourceType::fromArray($types);
         }
 
         $creators = array_values(array_filter(
@@ -218,11 +232,11 @@ final readonly class DOIData
             fn (?Creator $creator): bool => $creator instanceof Creator
         ));
 
+        /** @var array<array<string, mixed>> $titlesData */
         $titles = array_map(
             Title::fromArray(...),
             $titlesData
         );
-        assert($titles !== [], 'At least one title is required');
 
         return new self(
             id: $data['id'],
@@ -240,9 +254,9 @@ final readonly class DOIData
             ),
             creators: $creators,
             titles: $titles,
-            publisher: $publisherData ?? (is_string($attributes['publisher']) ? $attributes['publisher'] : ''),
+            publisher: $publisherData,
             container: ContainerData::fromArray($containerData),
-            publicationYear: (int) $attributes['publicationYear'],
+            publicationYear: is_numeric($publicationYear) ? (int) $publicationYear : null,
             subjects: array_map(
                 Subject::fromArray(...),
                 $subjectsData
@@ -259,7 +273,7 @@ final readonly class DOIData
                 $datesData
             ),
             language: isset($attributes['language']) && is_string($attributes['language']) ? $attributes['language'] : null,
-            types: ResourceType::fromArray($typesData),
+            types: $typesData,
             relatedIdentifiers: array_map(
                 RelatedIdentifier::fromArray(...),
                 $relatedIdentifiersData
@@ -291,7 +305,7 @@ final readonly class DOIData
                 $fundingReferencesData
             ),
             xml: $xml,
-            url: $attributes['url'],
+            url: is_string($url) ? $url : null,
             contentUrl: isset($attributes['contentUrl']) && is_string($attributes['contentUrl']) ? $attributes['contentUrl'] : null,
             metadataVersion: (int) $attributes['metadataVersion'],
             schemaVersion: $attributes['schemaVersion'] ?? null,
@@ -328,15 +342,28 @@ final readonly class DOIData
         $attributes = [
             'doi' => $this->doi,
             'creators' => array_map(fn (Creator $creator): array => $creator->toArray(), $this->creators),
-            'titles' => array_map(fn (Title $title): array => $title->toArray(), $this->titles),
-            'publisher' => $this->publisher instanceof PublisherData
-                ? $this->publisher->toArray()
-                : $this->publisher,
-            'publicationYear' => $this->publicationYear,
-            'types' => $this->types->toArray(),
         ];
 
-        if ($this->url !== '' && $this->url !== '0') {
+        // A bare draft has none of these: leave them out rather than send null or an empty list
+        if ($this->titles !== []) {
+            $attributes['titles'] = array_map(fn (Title $title): array => $title->toArray(), $this->titles);
+        }
+
+        if ($this->publisher !== null) {
+            $attributes['publisher'] = $this->publisher instanceof PublisherData
+                ? $this->publisher->toArray()
+                : $this->publisher;
+        }
+
+        if ($this->publicationYear !== null) {
+            $attributes['publicationYear'] = $this->publicationYear;
+        }
+
+        if ($this->types instanceof ResourceType) {
+            $attributes['types'] = $this->types->toArray();
+        }
+
+        if ($this->url !== null && $this->url !== '') {
             $attributes['url'] = $this->url;
         }
 
