@@ -7,13 +7,14 @@ namespace VincentAuger\DataCiteSdk\Data\GeoLocation;
 final readonly class GeoLocation
 {
     /**
-     * @param  GeoLocationPolygon[]  $geoLocationPolygon
+     * DataCite's JSON holds at most one polygon per geoLocation: use one
+     * GeoLocation per polygon to send several
      */
     public function __construct(
         public ?string $geoLocationPlace = null,
         public ?GeoLocationPoint $geoLocationPoint = null,
         public ?GeoLocationBox $geoLocationBox = null,
-        public array $geoLocationPolygon = [],
+        public ?GeoLocationPolygon $geoLocationPolygon = null,
     ) {}
 
     /**
@@ -35,14 +36,9 @@ final readonly class GeoLocation
             $geoLocationBoxData = GeoLocationBox::fromArray($boxArray);
         }
 
-        $geoLocationPolygonData = [];
-        if (isset($data['geoLocationPolygon']) && is_array($data['geoLocationPolygon'])) {
-            /** @var array<array<string, mixed>> $polygonArray */
-            $polygonArray = $data['geoLocationPolygon'];
-            $geoLocationPolygonData = array_map(
-                GeoLocationPolygon::fromArray(...),
-                $polygonArray
-            );
+        $geoLocationPolygonData = null;
+        if (isset($data['geoLocationPolygon']) && is_array($data['geoLocationPolygon']) && $data['geoLocationPolygon'] !== []) {
+            $geoLocationPolygonData = GeoLocationPolygon::fromArray($data['geoLocationPolygon']);
         }
 
         return new self(
@@ -72,11 +68,8 @@ final readonly class GeoLocation
             $array['geoLocationBox'] = $this->geoLocationBox->toArray();
         }
 
-        if (count($this->geoLocationPolygon) > 0) {
-            $array['geoLocationPolygon'] = array_map(
-                fn (GeoLocationPolygon $polygon): array => $polygon->toArray(),
-                $this->geoLocationPolygon
-            );
+        if ($this->geoLocationPolygon instanceof GeoLocationPolygon) {
+            $array['geoLocationPolygon'] = $this->geoLocationPolygon->toArray();
         }
 
         return $array;

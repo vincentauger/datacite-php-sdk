@@ -8,6 +8,7 @@ use VincentAuger\DataCiteSdk\Data\Affiliations\Affiliation;
 use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\DOIData;
 use VincentAuger\DataCiteSdk\Data\GeoLocation\GeoLocation;
+use VincentAuger\DataCiteSdk\Data\GeoLocation\GeoLocationPolygon;
 use VincentAuger\DataCiteSdk\Data\Identifiers\RelatedIdentifier;
 use VincentAuger\DataCiteSdk\Data\Identifiers\RelatedItem;
 use VincentAuger\DataCiteSdk\Data\Metadata\ContainerData;
@@ -286,7 +287,10 @@ it('can parse a doi with all fields', function (): void {
     // Geo locations
     expect($doi->geoLocations)->not->toBeEmpty();
     expect($doi->geoLocations[0])->toBeInstanceOf(GeoLocation::class);
-    expect($doi->geoLocations[0]->geoLocationPolygon)->not->toBeEmpty();
+    expect($doi->geoLocations[0]->geoLocationPolygon)->toBeInstanceOf(GeoLocationPolygon::class);
+    expect($doi->geoLocations[0]->geoLocationPolygon->polygonPoint)->toHaveCount(5);
+    expect($doi->geoLocations[0]->geoLocationPolygon->polygonPoint[1]->pointLatitude)->toBe(42.893);
+    expect($doi->geoLocations[0]->geoLocationPolygon->inPolygonPoint)->toBeNull();
 
     // Funding references
     expect($doi->fundingReferences)->not->toBeEmpty();
