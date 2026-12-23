@@ -47,6 +47,7 @@ final readonly class CreateDOIInput
      * @param  array<Description>|null  $descriptions
      * @param  array<GeoLocation>|null  $geoLocations
      * @param  array<FundingReference>|null  $fundingReferences
+     * @param  list<string>|null  $contentUrl
      *
      * @throws \InvalidArgumentException If neither a prefix nor a DOI is given
      */
@@ -74,7 +75,7 @@ final readonly class CreateDOIInput
         public ?array $descriptions = null,
         public ?array $geoLocations = null,
         public ?array $fundingReferences = null,
-        public ?string $contentUrl = null,
+        public ?array $contentUrl = null,
     ) {
         if (($this->prefix === null || trim($this->prefix) === '') && ($this->doi === null || trim($this->doi) === '')) {
             throw new \InvalidArgumentException('CreateDOIInput needs a prefix or a DOI');

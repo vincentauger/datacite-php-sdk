@@ -42,6 +42,7 @@ final readonly class UpdateDOIInput
      * @param  array<Description>|null  $descriptions
      * @param  array<GeoLocation>|null  $geoLocations
      * @param  array<FundingReference>|null  $fundingReferences
+     * @param  list<string>|null  $contentUrl
      */
     public function __construct(
         public ?string $prefix = null,
@@ -66,7 +67,7 @@ final readonly class UpdateDOIInput
         public ?array $descriptions = null,
         public ?array $geoLocations = null,
         public ?array $fundingReferences = null,
-        public ?string $contentUrl = null,
+        public ?array $contentUrl = null,
     ) {}
 
     /**

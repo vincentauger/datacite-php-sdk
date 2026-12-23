@@ -80,3 +80,24 @@ it('can read a bare draft returned by an update', function (string $assertions):
     'assertions on' => '1',
     'assertions off' => '0',
 ]);
+
+it('sends content URLs as a list when updating a doi', function (): void {
+    $mockClient = new MockClient([
+        UpdateDOI::class => MockResponse::fixture('member/updatedoi'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $doiInput = new UpdateDOIInput(contentUrl: [
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ]);
+
+    $response = $client->send(new UpdateDOI('10.82785/pct3-b846', $doiInput));
+
+    expect($response->getPendingRequest()->body()->all()['data']['attributes']['contentUrl'])->toBe([
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ]);
+});

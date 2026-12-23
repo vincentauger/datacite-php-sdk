@@ -154,3 +154,47 @@ it('creates and reads a bare draft', function (string $fixture, CreateDOIInput $
     'assertions on' => '1',
     'assertions off' => '0',
 ]);
+
+it('sends content URLs as a list when creating a doi', function (): void {
+    $mockClient = new MockClient([
+        CreateDOI::class => MockResponse::fixture('member/createdoi'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $doiInput = new CreateDOIInput(
+        prefix: '10.82785',
+        creators: [new Creator(name: 'Test Creator')],
+        titles: [new Title(title: 'Test Title')],
+        publicationYear: 2025,
+        publisher: 'test publisher',
+        types: new ResourceType(resourceTypeGeneral: ResourceTypeGeneral::DATASET),
+        url: 'https://example.com',
+        contentUrl: [
+            'https://example.com/data.csv',
+            'https://example.com/data.json',
+        ],
+    );
+
+    $response = $client->send(new CreateDOI($doiInput));
+
+    expect($response->getPendingRequest()->body()->all()['data']['attributes']['contentUrl'])->toBe([
+        'https://example.com/data.csv',
+        'https://example.com/data.json',
+    ]);
+});
+
+it('omits content URLs when creating a doi without them', function (): void {
+    $doiInput = new CreateDOIInput(
+        prefix: '10.82785',
+        creators: [new Creator(name: 'Test Creator')],
+        titles: [new Title(title: 'Test Title')],
+        publicationYear: 2025,
+        publisher: 'test publisher',
+        types: new ResourceType(resourceTypeGeneral: ResourceTypeGeneral::DATASET),
+        url: 'https://example.com',
+    );
+
+    expect($doiInput->toArray())->not->toHaveKey('contentUrl');
+});
