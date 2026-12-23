@@ -18,12 +18,20 @@ use VincentAuger\DataCiteSdk\Data\Metadata\ResourceType;
 use VincentAuger\DataCiteSdk\Data\Metadata\RightsList;
 use VincentAuger\DataCiteSdk\Data\Metadata\Subject;
 use VincentAuger\DataCiteSdk\Data\Metadata\Title;
+use VincentAuger\DataCiteSdk\Enums\ClearableField;
 use VincentAuger\DataCiteSdk\Enums\DOIEvent;
 
 /**
  * Input DTO for creating  DOI metadata.
  * All fields are optional to support both full creates and partial updates.
  * DataCite API will validate mandatory fields based on operation type.
+ *
+ * DataCite keeps any attribute an update leaves out, so a null argument
+ * leaves the attribute unchanged. To remove a single value, list it in $clear:
+ *
+ *     new UpdateDOIInput(clear: [ClearableField::LANGUAGE, ClearableField::VERSION]);
+ *
+ * To empty a list (titles, subjects, ...), pass an empty array instead.
  */
 final readonly class UpdateDOIInput
 {
@@ -42,6 +50,7 @@ final readonly class UpdateDOIInput
      * @param  array<Description>|null  $descriptions
      * @param  array<GeoLocation>|null  $geoLocations
      * @param  array<FundingReference>|null  $fundingReferences
+     * @param  list<ClearableField>  $clear  Attributes to remove from the DOI. A null argument means "leave unchanged", not "remove"
      */
     public function __construct(
         public ?string $prefix = null,
@@ -67,14 +76,32 @@ final readonly class UpdateDOIInput
         public ?array $geoLocations = null,
         public ?array $fundingReferences = null,
         public ?string $contentUrl = null,
-    ) {}
+        public array $clear = [],
+    ) {
+        foreach ($this->clear as $field) {
+            $value = match ($field) {
+                ClearableField::LANGUAGE => $this->language,
+                ClearableField::VERSION => $this->version,
+                ClearableField::URL => $this->url,
+                ClearableField::PUBLICATION_YEAR => $this->publicationYear,
+                ClearableField::PUBLISHER => $this->publisher,
+            };
+
+            if ($value !== null) {
+                throw new \InvalidArgumentException(
+                    sprintf('Cannot both set and clear "%s" in UpdateDOIInput', $field->value)
+                );
+            }
+        }
+    }
 
     /**
      * Convert to array for API submission, excluding null values.
+     * Fields listed in $clear are sent with the value DataCite needs to remove them.
      *
      * @return array<string, mixed>
      *
-     * @throws \InvalidArgumentException If no fields are set
+     * @throws \InvalidArgumentException If no fields are set or cleared
      */
     public function toArray(): array
     {
@@ -172,8 +199,12 @@ final readonly class UpdateDOIInput
             $data['contentUrl'] = $this->contentUrl;
         }
 
-        if (empty($data)) {
-            throw new \InvalidArgumentException('At least one field must be set for UpdateDOIInput');
+        foreach ($this->clear as $field) {
+            $data[$field->value] = $field->clearedValue();
+        }
+
+        if ($data === []) {
+            throw new \InvalidArgumentException('At least one field must be set or cleared for UpdateDOIInput');
         }
 
         return $data;
