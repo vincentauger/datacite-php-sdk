@@ -96,3 +96,61 @@ it('can create a doi via the member API endpoint', function (): void {
         ->and($doi->registered)->toBeNull();
 
 });
+
+it('sends only the prefix for a draft created with only a prefix', function (): void {
+    $input = new CreateDOIInput(prefix: '10.82785');
+
+    expect($input->toArray())->toBe(['prefix' => '10.82785']);
+});
+
+it('sends only the doi for a draft created with only a doi', function (): void {
+    $input = new CreateDOIInput(doi: '10.82785/sdk-issue10-e9b2bc');
+
+    expect($input->toArray())->toBe(['doi' => '10.82785/sdk-issue10-e9b2bc']);
+});
+
+it('refuses a create input with neither a prefix nor a doi', function (?string $prefix, ?string $doi): void {
+    expect(fn (): CreateDOIInput => new CreateDOIInput(prefix: $prefix, url: 'https://example.com', doi: $doi))
+        ->toThrow(InvalidArgumentException::class, 'prefix or a DOI');
+})->with([
+    'neither' => [null, null],
+    'empty prefix' => ['', null],
+    'blank prefix and doi' => ['  ', ' '],
+]);
+
+it('creates and reads a bare draft', function (string $fixture, CreateDOIInput $input, string $expectedDoi, string $assertions): void {
+
+    $mockClient = new MockClient([
+        CreateDOI::class => MockResponse::fixture($fixture),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $response = $client->send(new CreateDOI($input));
+
+    expect($mockClient->getLastPendingRequest()?->body()?->all())->toBe([
+        'data' => ['type' => 'dois', 'attributes' => $input->toArray()],
+    ]);
+    expect($response->status())->toBe(201);
+
+    /** @var DOIData $doi */
+    $doi = withAssertions($assertions, fn (): mixed => $response->dto());
+
+    expect($doi)->toBeInstanceOf(DOIData::class)
+        ->and($doi->doi)->toBe($expectedDoi)
+        ->and($doi->state)->toBe('draft')
+        ->and($doi->url)->toBeNull()
+        ->and($doi->types)->toBeNull()
+        ->and($doi->publicationYear)->toBeNull()
+        ->and($doi->publisher)->toBeNull()
+        ->and($doi->titles)->toBe([])
+        ->and($doi->creators)->toBe([]);
+
+})->with([
+    'only a prefix' => ['member/createdoi/prefix_only', fn (): CreateDOIInput => new CreateDOIInput(prefix: '10.82785'), '10.82785/3s08-6j68'],
+    'only a doi' => ['member/createdoi/doi_only', fn (): CreateDOIInput => new CreateDOIInput(doi: '10.82785/sdk-issue10-e9b2bc'), '10.82785/sdk-issue10-e9b2bc'],
+])->with([
+    'assertions on' => '1',
+    'assertions off' => '0',
+]);

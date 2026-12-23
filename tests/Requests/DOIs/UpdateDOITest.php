@@ -50,3 +50,33 @@ it('can update a doi via the member API endpoint', function (): void {
     expect($dto->url)->toBe('https://www.test2.com');
 
 });
+
+it('can read a bare draft returned by an update', function (string $assertions): void {
+
+    $mockClient = new MockClient([
+        UpdateDOI::class => MockResponse::fixture('member/updatedoi/bare_draft'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $response = $client->send(new UpdateDOI('10.82785/sdk-issue10-e9b2bc', new UpdateDOIInput(language: 'en')));
+
+    expect($response->status())->toBe(200);
+
+    /** @var DOIData $dto */
+    $dto = withAssertions($assertions, fn (): mixed => $response->dto());
+
+    expect($dto)->toBeInstanceOf(DOIData::class)
+        ->and($dto->doi)->toBe('10.82785/sdk-issue10-e9b2bc')
+        ->and($dto->language)->toBe('en')
+        ->and($dto->url)->toBeNull()
+        ->and($dto->types)->toBeNull()
+        ->and($dto->publicationYear)->toBeNull()
+        ->and($dto->publisher)->toBeNull()
+        ->and($dto->titles)->toBe([]);
+
+})->with([
+    'assertions on' => '1',
+    'assertions off' => '0',
+]);

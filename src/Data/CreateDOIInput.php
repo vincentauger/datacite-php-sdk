@@ -21,15 +21,20 @@ use VincentAuger\DataCiteSdk\Data\Metadata\Title;
 use VincentAuger\DataCiteSdk\Enums\DOIEvent;
 
 /**
- * Input DTO for creating  DOI metadata.
- * All fields are optional to support both full creates and partial updates.
- * DataCite API will validate mandatory fields based on operation type.
+ * Input DTO for creating a DOI.
+ *
+ * Only a prefix (DataCite generates the suffix) or a full DOI is required. Without an event a
+ * draft is created, and DataCite does not require or validate the other properties for a draft.
+ * Publishing (event "publish" or "register") needs the mandatory properties, which DataCite
+ * validates. Properties left null are not sent.
+ *
+ * @see https://support.datacite.org/docs/api-create-dois#create-an-identifier-in-draft-state
  */
 final readonly class CreateDOIInput
 {
     /**
-     * @param  array<Creator>  $creators
-     * @param  array<Title>  $titles
+     * @param  array<Creator>|null  $creators
+     * @param  array<Title>|null  $titles
      * @param  array<AlternateIdentifier>|null  $alternateIdentifiers
      * @param  array<Subject>|null  $subjects
      * @param  array<Contributor>|null  $contributors
@@ -42,15 +47,17 @@ final readonly class CreateDOIInput
      * @param  array<Description>|null  $descriptions
      * @param  array<GeoLocation>|null  $geoLocations
      * @param  array<FundingReference>|null  $fundingReferences
+     *
+     * @throws \InvalidArgumentException If neither a prefix nor a DOI is given
      */
     public function __construct(
-        public string $prefix,
-        public array $creators,
-        public array $titles,
-        public int $publicationYear,
-        public PublisherData|string $publisher,
-        public ResourceType $types,
-        public string $url,
+        public ?string $prefix = null,
+        public ?array $creators = null,
+        public ?array $titles = null,
+        public ?int $publicationYear = null,
+        public PublisherData|string|null $publisher = null,
+        public ?ResourceType $types = null,
+        public ?string $url = null,
         public ?DOIEvent $event = null, // when not set, a draft DOI is created
         public ?string $doi = null,
         public ?array $alternateIdentifiers = null,
@@ -68,7 +75,11 @@ final readonly class CreateDOIInput
         public ?array $geoLocations = null,
         public ?array $fundingReferences = null,
         public ?string $contentUrl = null,
-    ) {}
+    ) {
+        if (($this->prefix === null || trim($this->prefix) === '') && ($this->doi === null || trim($this->doi) === '')) {
+            throw new \InvalidArgumentException('CreateDOIInput needs a prefix or a DOI');
+        }
+    }
 
     /**
      * Convert to array for API submission, excluding null values.
@@ -83,7 +94,9 @@ final readonly class CreateDOIInput
             $data['event'] = $this->event->value;
         }
 
-        $data['prefix'] = $this->prefix;
+        if ($this->prefix !== null) {
+            $data['prefix'] = $this->prefix;
+        }
 
         if ($this->doi !== null) {
             $data['doi'] = $this->doi;
@@ -93,13 +106,21 @@ final readonly class CreateDOIInput
             $data['alternateIdentifiers'] = array_map(fn (AlternateIdentifier $item): array => $item->toArray(), $this->alternateIdentifiers);
         }
 
-        $data['creators'] = array_map(fn (Creator $item): array => $item->toArray(), $this->creators);
+        if ($this->creators !== null) {
+            $data['creators'] = array_map(fn (Creator $item): array => $item->toArray(), $this->creators);
+        }
 
-        $data['titles'] = array_map(fn (Title $item): array => $item->toArray(), $this->titles);
+        if ($this->titles !== null) {
+            $data['titles'] = array_map(fn (Title $item): array => $item->toArray(), $this->titles);
+        }
 
-        $data['publisher'] = is_string($this->publisher) ? $this->publisher : $this->publisher->toArray();
+        if ($this->publisher !== null) {
+            $data['publisher'] = is_string($this->publisher) ? $this->publisher : $this->publisher->toArray();
+        }
 
-        $data['publicationYear'] = $this->publicationYear;
+        if ($this->publicationYear !== null) {
+            $data['publicationYear'] = $this->publicationYear;
+        }
 
         if ($this->subjects !== null) {
             $data['subjects'] = array_map(fn (Subject $item): array => $item->toArray(), $this->subjects);
@@ -117,7 +138,9 @@ final readonly class CreateDOIInput
             $data['language'] = $this->language;
         }
 
-        $data['types'] = $this->types->toArray();
+        if ($this->types instanceof ResourceType) {
+            $data['types'] = $this->types->toArray();
+        }
 
         if ($this->relatedIdentifiers !== null) {
             $data['relatedIdentifiers'] = array_map(fn (RelatedIdentifier $item): array => $item->toArray(), $this->relatedIdentifiers);
@@ -155,7 +178,9 @@ final readonly class CreateDOIInput
             $data['fundingReferences'] = array_map(fn (FundingReference $item): array => $item->toArray(), $this->fundingReferences);
         }
 
-        $data['url'] = $this->url;
+        if ($this->url !== null) {
+            $data['url'] = $this->url;
+        }
 
         if ($this->contentUrl !== null) {
             $data['contentUrl'] = $this->contentUrl;
