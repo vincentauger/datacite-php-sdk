@@ -8,6 +8,7 @@ use VincentAuger\DataCiteSdk\Data\Affiliations\Affiliation;
 use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\DOIData;
 use VincentAuger\DataCiteSdk\Data\GeoLocation\GeoLocation;
+use VincentAuger\DataCiteSdk\Data\GeoLocation\GeoLocationPolygon;
 use VincentAuger\DataCiteSdk\Data\Identifiers\RelatedIdentifier;
 use VincentAuger\DataCiteSdk\Data\Identifiers\RelatedItem;
 use VincentAuger\DataCiteSdk\Data\Metadata\ContainerData;
@@ -116,6 +117,37 @@ it('cant get a doi via the member API', function (): void {
     expect($doi->types->resourceTypeGeneral)->toBe(ResourceTypeGeneral::DATASET);
 });
 
+it('can read a bare draft via the member API', function (string $assertions): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('member/getdoi/bare_draft'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $response = $client->send(new GetDOI('10.82785/sdk-issue10-e9b2bc'));
+
+    expect($response->status())->toBe(200);
+
+    /** @var DOIData $doi */
+    $doi = withAssertions($assertions, fn (): mixed => $response->dto());
+
+    expect($doi)->toBeInstanceOf(DOIData::class)
+        ->and($doi->doi)->toBe('10.82785/sdk-issue10-e9b2bc')
+        ->and($doi->state)->toBe('draft')
+        ->and($doi->url)->toBeNull()
+        ->and($doi->types)->toBeNull()
+        ->and($doi->publicationYear)->toBeNull()
+        ->and($doi->publisher)->toBeNull()
+        ->and($doi->titles)->toBe([])
+        ->and($doi->xml)->toBeNull();
+
+})->with([
+    'assertions on' => '1',
+    'assertions off' => '0',
+]);
+
 it('can get a doi with affiliation and publisher info via the public API', function (): void {
 
     $mockClient = new MockClient([
@@ -146,6 +178,43 @@ it('can get a doi with affiliation and publisher info via the public API', funct
     expect($doi->creators[0]->affiliation)->toBeArray();
     expect($doi->creators[0]->affiliation[0])->toBeInstanceOf(Affiliation::class);
     expect($doi->creators[0]->affiliation[0]->affiliationIdentifier)->not->toBeNull();
+});
+
+it('asks for affiliation and publisher info from the getDOI connector method', function (): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('public/getdoi/affiliation_publisher'),
+    ]);
+
+    $client = $this->getPublicApiClient(prodApi: true);
+    $client->withMockClient($mockClient);
+
+    $response = $client->getDOI('10.60825/xd80-gb65', affiliation: true, publisher: true);
+
+    parse_str($response->getPsrRequest()->getUri()->getQuery(), $query);
+
+    expect($query)->toBe(['affiliation' => 'true', 'publisher' => 'true']);
+
+    /** @var DOIData $doi */
+    $doi = $response->dto();
+
+    expect($doi->publisher)->toBeInstanceOf(PublisherData::class);
+    expect($doi->publisher->publisherIdentifier)->toBe('https://ror.org/02qa1x782');
+    expect($doi->creators[0]->affiliation[0]->affiliationIdentifier)->not->toBeNull();
+});
+
+it('sends no additional information query parameters from getDOI by default', function (): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('getdoi'),
+    ]);
+
+    $client = $this->getPublicApiClient(prodApi: true);
+    $client->withMockClient($mockClient);
+
+    $response = $client->getDOI('10.5438/0012');
+
+    expect($response->getPsrRequest()->getUri()->getQuery())->toBe('');
 });
 
 it('can parse a doi with all fields', function (): void {
@@ -286,7 +355,10 @@ it('can parse a doi with all fields', function (): void {
     // Geo locations
     expect($doi->geoLocations)->not->toBeEmpty();
     expect($doi->geoLocations[0])->toBeInstanceOf(GeoLocation::class);
-    expect($doi->geoLocations[0]->geoLocationPolygon)->not->toBeEmpty();
+    expect($doi->geoLocations[0]->geoLocationPolygon)->toBeInstanceOf(GeoLocationPolygon::class);
+    expect($doi->geoLocations[0]->geoLocationPolygon->polygonPoint)->toHaveCount(5);
+    expect($doi->geoLocations[0]->geoLocationPolygon->polygonPoint[1]->pointLatitude)->toBe(42.893);
+    expect($doi->geoLocations[0]->geoLocationPolygon->inPolygonPoint)->toBeNull();
 
     // Funding references
     expect($doi->fundingReferences)->not->toBeEmpty();

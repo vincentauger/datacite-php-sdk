@@ -86,6 +86,24 @@ $response = $datacite->send($request);
 $doi = $response->dto();
 ```
 
+**Affiliation and publisher identifiers:**
+
+DataCite returns affiliations and the publisher as plain names unless you ask for more. `getDOI()`,
+`createDOI()` and `updateDOI()` take `affiliation` and `publisher` flags; the `GetDOI`, `CreateDOI` and
+`UpdateDOI` requests have `withAffiliation()` and `withPublisher()`.
+
+```php
+$response = $datacite->getDOI('10.5438/4k3m-nyvg', affiliation: true, publisher: true);
+
+// Or use request object
+$request = (new GetDOI('10.5438/4k3m-nyvg'))
+    ->withAffiliation()
+    ->withPublisher();
+```
+
+An update replaces whole lists such as creators. If you build an update from a DOI you fetched, fetch it with
+both flags, or the affiliation and publisher identifiers will be erased.
+
 ### List DOIs
 
 ```php
@@ -126,6 +144,7 @@ $results = $response->dto();
 ### Create a DOI
 
 ```php
+use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\CreateDOIInput;
 use VincentAuger\DataCiteSdk\Data\Metadata\Creator;
 use VincentAuger\DataCiteSdk\Data\Metadata\Title;
@@ -151,9 +170,27 @@ $input = new CreateDOIInput(
 $response = $datacite->createDOI($input);
 $doi = $response->dto();
 
+// Get affiliation and publisher identifiers back in the response
+$response = $datacite->createDOI($input, affiliation: true, publisher: true);
+
 // Or use request object for more control
-$request = new CreateDOI($input);
+$request = (new CreateDOI($input))
+    ->withAffiliation()
+    ->withPublisher();
 $response = $datacite->send($request);
+```
+
+A draft needs only a prefix (DataCite generates the suffix) or a full DOI. The other properties can be added later with an update.
+
+```php
+$draft = $datacite->createDOI(new CreateDOIInput(prefix: '10.5438'))->dto();
+
+$draft->doi;             // e.g. "10.5438/3s08-6j68"
+$draft->url;             // null
+$draft->titles;          // []
+$draft->publisher;       // null
+$draft->publicationYear; // null
+$draft->types;           // null
 ```
 
 ### Update a DOI
@@ -162,7 +199,6 @@ $response = $datacite->send($request);
 use VincentAuger\DataCiteSdk\Data\UpdateDOIInput;
 
 $input = new UpdateDOIInput(
-    doi: '10.5438/example-doi',
     titles: [new Title('Updated Title')],
     // ... other updated fields
 );
@@ -170,10 +206,27 @@ $input = new UpdateDOIInput(
 // Quick way (convenience method)
 $response = $datacite->updateDOI('10.5438/example-doi', $input);
 
+// Get affiliation and publisher identifiers back in the response
+$response = $datacite->updateDOI('10.5438/example-doi', $input, affiliation: true, publisher: true);
+
 // Or use request object
-$request = new UpdateDOI('10.5438/example-doi', $input);
+$request = (new UpdateDOI('10.5438/example-doi', $input))
+    ->withAffiliation()
+    ->withPublisher();
 $response = $datacite->send($request);
 ```
+
+DataCite keeps any field an update leaves out, so a `null` argument means "leave unchanged". To remove a single value, list it in `clear`:
+
+```php
+use VincentAuger\DataCiteSdk\Enums\ClearableField;
+
+$input = new UpdateDOIInput(
+    clear: [ClearableField::LANGUAGE, ClearableField::VERSION],
+);
+```
+
+`language`, `version`, `url`, `publicationYear` and `publisher` can be cleared. DataCite still validates the result, so mandatory fields (`url`, `publicationYear`, `publisher`) can only be cleared on a draft. To empty a list such as `subjects`, pass `[]`.
 
 ### Delete a DOI
 
@@ -293,10 +346,10 @@ The SDK provides convenient shorthand methods for common operations:
 $datacite->heartbeat(): bool
 
 // DOIs
-$datacite->getDOI(string $doi): Response
+$datacite->getDOI(string $doi, bool $affiliation = false, bool $publisher = false): Response
 $datacite->getDOIActivities(string $doi): Response
-$datacite->createDOI(CreateDOIInput $input): Response
-$datacite->updateDOI(string $doi, UpdateDOIInput $input): Response
+$datacite->createDOI(CreateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
+$datacite->updateDOI(string $doi, UpdateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
 $datacite->deleteDOI(string $doi): Response
 
 // Events

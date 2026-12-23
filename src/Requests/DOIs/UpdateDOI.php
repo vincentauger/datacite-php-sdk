@@ -12,16 +12,21 @@ use Saloon\Traits\Body\HasJsonBody;
 use Saloon\Traits\Request\CreatesDtoFromResponse;
 use VincentAuger\DataCiteSdk\Data\DOIData;
 use VincentAuger\DataCiteSdk\Data\UpdateDOIInput;
+use VincentAuger\DataCiteSdk\Traits\Requests\HasAdditionalInformation;
 use VincentAuger\DataCiteSdk\Traits\Requests\RequiresMemberAuth;
 
 /**
-   Update an existing DOI
+ * Update an existing DOI
  *
  * This endpoint requires member API authentication.
+ *
+ * Call withAffiliation() and withPublisher() to get affiliation and publisher
+ * identifiers back in the response, not only their names.
  */
 final class UpdateDOI extends Request implements HasBody
 {
     use CreatesDtoFromResponse;
+    use HasAdditionalInformation;
     use HasJsonBody;
     use RequiresMemberAuth;
 
