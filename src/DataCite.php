@@ -88,10 +88,22 @@ final class DataCite extends Connector
      * Get a DOI by ID
      *
      * @param  string  $doi  The DOI identifier (e.g., '10.5438/0012')
+     * @param  bool  $affiliation  Return affiliation identifiers, not only names
+     * @param  bool  $publisher  Return publisher identifiers, not only the name
      */
-    public function getDOI(string $doi): Response
+    public function getDOI(string $doi, bool $affiliation = false, bool $publisher = false): Response
     {
-        return $this->send(new Requests\DOIs\GetDOI($doi));
+        $request = new Requests\DOIs\GetDOI($doi);
+
+        if ($affiliation) {
+            $request->withAffiliation();
+        }
+
+        if ($publisher) {
+            $request->withPublisher();
+        }
+
+        return $this->send($request);
     }
 
     /**
@@ -108,21 +120,49 @@ final class DataCite extends Connector
      * Create a new DOI (requires member authentication)
      *
      * @param  Data\CreateDOIInput  $input  The DOI metadata
+     * @param  bool  $affiliation  Return affiliation identifiers, not only names
+     * @param  bool  $publisher  Return publisher identifiers, not only the name
      */
-    public function createDOI(Data\CreateDOIInput $input): Response
+    public function createDOI(Data\CreateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
     {
-        return $this->send(new Requests\DOIs\CreateDOI($input));
+        $request = new Requests\DOIs\CreateDOI($input);
+
+        if ($affiliation) {
+            $request->withAffiliation();
+        }
+
+        if ($publisher) {
+            $request->withPublisher();
+        }
+
+        return $this->send($request);
     }
 
     /**
      * Update an existing DOI (requires member authentication)
      *
+     * An update replaces whole lists such as creators. If you build the input
+     * from a DOI you fetched, fetch it with $affiliation and $publisher set,
+     * or the affiliation and publisher identifiers will be erased.
+     *
      * @param  string  $doi  The DOI identifier
      * @param  Data\UpdateDOIInput  $input  The updated DOI metadata
+     * @param  bool  $affiliation  Return affiliation identifiers, not only names
+     * @param  bool  $publisher  Return publisher identifiers, not only the name
      */
-    public function updateDOI(string $doi, Data\UpdateDOIInput $input): Response
+    public function updateDOI(string $doi, Data\UpdateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
     {
-        return $this->send(new Requests\DOIs\UpdateDOI($doi, $input));
+        $request = new Requests\DOIs\UpdateDOI($doi, $input);
+
+        if ($affiliation) {
+            $request->withAffiliation();
+        }
+
+        if ($publisher) {
+            $request->withPublisher();
+        }
+
+        return $this->send($request);
     }
 
     /**

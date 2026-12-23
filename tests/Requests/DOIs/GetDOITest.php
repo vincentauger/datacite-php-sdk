@@ -179,6 +179,43 @@ it('can get a doi with affiliation and publisher info via the public API', funct
     expect($doi->creators[0]->affiliation[0]->affiliationIdentifier)->not->toBeNull();
 });
 
+it('asks for affiliation and publisher info from the getDOI connector method', function (): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('public/getdoi/affiliation_publisher'),
+    ]);
+
+    $client = $this->getPublicApiClient(prodApi: true);
+    $client->withMockClient($mockClient);
+
+    $response = $client->getDOI('10.60825/xd80-gb65', affiliation: true, publisher: true);
+
+    parse_str($response->getPsrRequest()->getUri()->getQuery(), $query);
+
+    expect($query)->toBe(['affiliation' => 'true', 'publisher' => 'true']);
+
+    /** @var DOIData $doi */
+    $doi = $response->dto();
+
+    expect($doi->publisher)->toBeInstanceOf(PublisherData::class);
+    expect($doi->publisher->publisherIdentifier)->toBe('https://ror.org/02qa1x782');
+    expect($doi->creators[0]->affiliation[0]->affiliationIdentifier)->not->toBeNull();
+});
+
+it('sends no additional information query parameters from getDOI by default', function (): void {
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::fixture('getdoi'),
+    ]);
+
+    $client = $this->getPublicApiClient(prodApi: true);
+    $client->withMockClient($mockClient);
+
+    $response = $client->getDOI('10.5438/0012');
+
+    expect($response->getPsrRequest()->getUri()->getQuery())->toBe('');
+});
+
 it('can parse a doi with all fields', function (): void {
 
     $mockClient = new MockClient([

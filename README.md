@@ -86,6 +86,24 @@ $response = $datacite->send($request);
 $doi = $response->dto();
 ```
 
+**Affiliation and publisher identifiers:**
+
+DataCite returns affiliations and the publisher as plain names unless you ask for more. `getDOI()`,
+`createDOI()` and `updateDOI()` take `affiliation` and `publisher` flags; the `GetDOI`, `CreateDOI` and
+`UpdateDOI` requests have `withAffiliation()` and `withPublisher()`.
+
+```php
+$response = $datacite->getDOI('10.5438/4k3m-nyvg', affiliation: true, publisher: true);
+
+// Or use request object
+$request = (new GetDOI('10.5438/4k3m-nyvg'))
+    ->withAffiliation()
+    ->withPublisher();
+```
+
+An update replaces whole lists such as creators. If you build an update from a DOI you fetched, fetch it with
+both flags, or the affiliation and publisher identifiers will be erased.
+
 ### List DOIs
 
 ```php
@@ -151,8 +169,13 @@ $input = new CreateDOIInput(
 $response = $datacite->createDOI($input);
 $doi = $response->dto();
 
+// Get affiliation and publisher identifiers back in the response
+$response = $datacite->createDOI($input, affiliation: true, publisher: true);
+
 // Or use request object for more control
-$request = new CreateDOI($input);
+$request = (new CreateDOI($input))
+    ->withAffiliation()
+    ->withPublisher();
 $response = $datacite->send($request);
 ```
 
@@ -183,8 +206,13 @@ $input = new UpdateDOIInput(
 // Quick way (convenience method)
 $response = $datacite->updateDOI('10.5438/example-doi', $input);
 
+// Get affiliation and publisher identifiers back in the response
+$response = $datacite->updateDOI('10.5438/example-doi', $input, affiliation: true, publisher: true);
+
 // Or use request object
-$request = new UpdateDOI('10.5438/example-doi', $input);
+$request = (new UpdateDOI('10.5438/example-doi', $input))
+    ->withAffiliation()
+    ->withPublisher();
 $response = $datacite->send($request);
 ```
 
@@ -306,10 +334,10 @@ The SDK provides convenient shorthand methods for common operations:
 $datacite->heartbeat(): bool
 
 // DOIs
-$datacite->getDOI(string $doi): Response
+$datacite->getDOI(string $doi, bool $affiliation = false, bool $publisher = false): Response
 $datacite->getDOIActivities(string $doi): Response
-$datacite->createDOI(CreateDOIInput $input): Response
-$datacite->updateDOI(string $doi, UpdateDOIInput $input): Response
+$datacite->createDOI(CreateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
+$datacite->updateDOI(string $doi, UpdateDOIInput $input, bool $affiliation = false, bool $publisher = false): Response
 $datacite->deleteDOI(string $doi): Response
 
 // Events

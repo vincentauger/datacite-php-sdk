@@ -1,0 +1,30 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Date": "Wed, 23 Dec 2026 19:36:26 GMT",
+        "Content-Type": "application\/json; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Status": "200 OK",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "vary": "Accept,X-Requested-With,Accept-Encoding",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0",
+        "x-credential-username": "mpqm.qldnec",
+        "x-request-id": "3b5f2950-e424-406a-8fcf-79cd2470713c",
+        "etag": "W\/\"80be69e2cd7eb2466577f915432dfbb5\"",
+        "x-frame-options": "SAMEORIGIN",
+        "x-runtime": "0.074090",
+        "x-content-type-options": "nosniff",
+        "X-Powered-By": "Phusion Passenger(R) 6.2.1",
+        "Server": "nginx\/1.28.3 + Phusion Passenger(R) 6.2.1",
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Accept,Access-Control-Allow-Origin,Access-Control-Expose-Headers,Access-Control-Allow-Methods,Access-Control-Allow-Headers,Authorization,Cache-Control,Content-Type,DNT,If-Modified-Since,Keep-Alive,Origin,User-Agent,X-Mx-ReqToken,X-Requested-With",
+        "Access-Control-Expose-Headers": "Authorization",
+        "X-LupoVersion": "5.99"
+    },
+    "data": "{\"data\":{\"id\":\"10.82785\/by44-x191\",\"type\":\"dois\",\"attributes\":{\"doi\":\"10.82785\/by44-x191\",\"prefix\":\"10.82785\",\"suffix\":\"by44-x191\",\"identifiers\":[],\"alternateIdentifiers\":[],\"creators\":[{\"name\":\"Doe, Jane\",\"nameType\":\"Personal\",\"givenName\":\"Jane\",\"familyName\":\"Doe\",\"affiliation\":[{\"name\":\"Fisheries and Oceans Canada\",\"schemeUri\":\"https:\/\/ror.org\",\"affiliationIdentifier\":\"https:\/\/ror.org\/02qa1x782\",\"affiliationIdentifierScheme\":\"ROR\"}],\"nameIdentifiers\":[]}],\"titles\":[{\"lang\":\"en\",\"title\":\"datacite-php-sdk test: affiliation and publisher on create\"}],\"publisher\":{\"lang\":\"en\",\"name\":\"Fisheries and Oceans Canada\",\"schemeUri\":\"https:\/\/ror.org\/\",\"publisherIdentifier\":\"https:\/\/ror.org\/02qa1x782\",\"publisherIdentifierScheme\":\"ROR\"},\"container\":{},\"publicationYear\":2025,\"subjects\":[],\"contributors\":[],\"dates\":[],\"language\":null,\"types\":{\"schemaOrg\":\"Dataset\",\"citeproc\":\"dataset\",\"bibtex\":\"misc\",\"ris\":\"DATA\",\"resourceTypeGeneral\":\"Dataset\"},\"relatedIdentifiers\":[],\"relatedItems\":[],\"sizes\":[],\"formats\":[],\"version\":null,\"rightsList\":[],\"descriptions\":[],\"geoLocations\":[],\"fundingReferences\":[],\"xml\":\"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuODI3ODUvQlk0NC1YMTkxPC9pZGVudGlmaWVyPgogIDxjcmVhdG9ycz4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWUgbmFtZVR5cGU9IlBlcnNvbmFsIj5Eb2UsIEphbmU8L2NyZWF0b3JOYW1lPgogICAgICA8Z2l2ZW5OYW1lPkphbmU8L2dpdmVuTmFtZT4KICAgICAgPGZhbWlseU5hbWU+RG9lPC9mYW1pbHlOYW1lPgogICAgICA8YWZmaWxpYXRpb24gYWZmaWxpYXRpb25JZGVudGlmaWVyPSJodHRwczovL3Jvci5vcmcvMDJxYTF4NzgyIiBhZmZpbGlhdGlvbklkZW50aWZpZXJTY2hlbWU9IlJPUiIgc2NoZW1lVVJJPSJodHRwczovL3Jvci5vcmciPkZpc2hlcmllcyBhbmQgT2NlYW5zIENhbmFkYTwvYWZmaWxpYXRpb24+CiAgICA8L2NyZWF0b3I+CiAgPC9jcmVhdG9ycz4KICA8dGl0bGVzPgogICAgPHRpdGxlIHhtbDpsYW5nPSJlbiI+ZGF0YWNpdGUtcGhwLXNkayB0ZXN0OiBhZmZpbGlhdGlvbiBhbmQgcHVibGlzaGVyIG9uIGNyZWF0ZTwvdGl0bGU+CiAgPC90aXRsZXM+CiAgPHB1Ymxpc2hlciBwdWJsaXNoZXJJZGVudGlmaWVyPSJodHRwczovL3Jvci5vcmcvMDJxYTF4NzgyIiBwdWJsaXNoZXJJZGVudGlmaWVyU2NoZW1lPSJST1IiIHNjaGVtZVVSST0iaHR0cHM6Ly9yb3Iub3JnLyIgeG1sOmxhbmc9ImVuIj5GaXNoZXJpZXMgYW5kIE9jZWFucyBDYW5hZGE8L3B1Ymxpc2hlcj4KICA8cHVibGljYXRpb25ZZWFyPjIwMjU8L3B1YmxpY2F0aW9uWWVhcj4KICA8cmVzb3VyY2VUeXBlIHJlc291cmNlVHlwZUdlbmVyYWw9IkRhdGFzZXQiLz4KICA8c2l6ZXMvPgogIDxmb3JtYXRzLz4KICA8dmVyc2lvbi8+CjwvcmVzb3VyY2U+Cg==\",\"url\":\"https:\/\/example.com\/updated\",\"contentUrl\":null,\"metadataVersion\":0,\"schemaVersion\":\"http:\/\/datacite.org\/schema\/kernel-4\",\"source\":\"api\",\"isActive\":false,\"state\":\"draft\",\"reason\":null,\"landingPage\":null,\"viewCount\":0,\"viewsOverTime\":[],\"downloadCount\":0,\"downloadsOverTime\":[],\"referenceCount\":0,\"citationCount\":0,\"citationsOverTime\":[],\"partCount\":0,\"partOfCount\":0,\"versionCount\":0,\"versionOfCount\":0,\"created\":\"2026-12-23T19:35:57.000Z\",\"registered\":null,\"published\":\"2025\",\"updated\":\"2026-12-23T19:36:25.000Z\"},\"relationships\":{\"client\":{\"data\":{\"id\":\"mpqm.qldnec\",\"type\":\"clients\"}},\"provider\":{\"data\":{\"id\":\"mpqm\",\"type\":\"providers\"}},\"media\":{\"data\":{\"id\":\"10.82785\/by44-x191\",\"type\":\"media\"}},\"references\":{\"data\":[]},\"citations\":{\"data\":[]},\"parts\":{\"data\":[]},\"partOf\":{\"data\":[]},\"versions\":{\"data\":[]},\"versionOf\":{\"data\":[]}}}}",
+    "context": []
+}

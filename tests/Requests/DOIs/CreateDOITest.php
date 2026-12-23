@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
+use VincentAuger\DataCiteSdk\Data\Affiliations\Affiliation;
+use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\CreateDOIInput;
 use VincentAuger\DataCiteSdk\Data\DOIData;
 use VincentAuger\DataCiteSdk\Data\Identifiers\NameIdentifier;
@@ -95,6 +97,88 @@ it('can create a doi via the member API endpoint', function (): void {
         ->and($doi->state)->toBe('draft')
         ->and($doi->registered)->toBeNull();
 
+    expect($response->getPsrRequest()->getUri()->getQuery())->toBe('');
+
+});
+
+function affiliationPublisherInput(): CreateDOIInput
+{
+    return new CreateDOIInput(
+        prefix: '10.82785',
+        creators: [new Creator(
+            name: 'Doe, Jane',
+            nameType: NameType::PERSONAL,
+            givenName: 'Jane',
+            familyName: 'Doe',
+            affiliation: [new Affiliation(
+                name: 'Fisheries and Oceans Canada',
+                schemeUri: 'https://ror.org',
+                affiliationIdentifier: 'https://ror.org/02qa1x782',
+                affiliationIdentifierScheme: 'ROR',
+            )],
+        )],
+        titles: [new Title(title: 'datacite-php-sdk test: affiliation and publisher on create', lang: 'en')],
+        publicationYear: 2025,
+        publisher: new PublisherData(
+            name: 'Fisheries and Oceans Canada',
+            lang: 'en',
+            schemeUri: 'https://ror.org/',
+            publisherIdentifier: 'https://ror.org/02qa1x782',
+            publisherIdentifierScheme: 'ROR',
+        ),
+        types: new ResourceType(resourceTypeGeneral: ResourceTypeGeneral::DATASET),
+        url: 'https://example.com',
+    );
+}
+
+it('sends the affiliation and publisher query parameters on create', function (): void {
+
+    $mockClient = new MockClient([
+        CreateDOI::class => MockResponse::fixture('member/createdoi_affiliation_publisher'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $request = new CreateDOI(affiliationPublisherInput())
+        ->withAffiliation()
+        ->withPublisher();
+
+    $response = $client->send($request);
+
+    parse_str($response->getPsrRequest()->getUri()->getQuery(), $query);
+
+    expect($query)->toBe(['affiliation' => 'true', 'publisher' => 'true']);
+});
+
+it('keeps affiliation and publisher identifiers from a create response', function (): void {
+
+    $mockClient = new MockClient([
+        CreateDOI::class => MockResponse::fixture('member/createdoi_affiliation_publisher'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $response = $client->createDOI(affiliationPublisherInput(), affiliation: true, publisher: true);
+
+    parse_str($response->getPsrRequest()->getUri()->getQuery(), $query);
+
+    expect($response->status())->toBe(201)
+        ->and($query)->toBe(['affiliation' => 'true', 'publisher' => 'true']);
+
+    /** @var DOIData $doi */
+    $doi = $response->dto();
+
+    expect($doi->state)->toBe('draft')
+        ->and($doi->publisher)->toBeInstanceOf(PublisherData::class)
+        ->and($doi->publisher->name)->toBe('Fisheries and Oceans Canada')
+        ->and($doi->publisher->publisherIdentifier)->toBe('https://ror.org/02qa1x782')
+        ->and($doi->publisher->publisherIdentifierScheme)->toBe('ROR')
+        ->and($doi->creators[0]->affiliation)->toHaveCount(1)
+        ->and($doi->creators[0]->affiliation[0]->name)->toBe('Fisheries and Oceans Canada')
+        ->and($doi->creators[0]->affiliation[0]->affiliationIdentifier)->toBe('https://ror.org/02qa1x782')
+        ->and($doi->creators[0]->affiliation[0]->affiliationIdentifierScheme)->toBe('ROR');
 });
 
 it('sends only the prefix for a draft created with only a prefix', function (): void {
