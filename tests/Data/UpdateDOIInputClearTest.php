@@ -7,13 +7,13 @@ use VincentAuger\DataCiteSdk\Data\UpdateDOIInput;
 use VincentAuger\DataCiteSdk\Enums\ClearableField;
 
 it('leaves unset fields out of the update', function (): void {
-    $data = (new UpdateDOIInput(version: '2.0'))->toArray();
+    $data = new UpdateDOIInput(version: '2.0')->toArray();
 
     expect($data)->toBe(['version' => '2.0']);
 });
 
 it('sends a cleared field as null', function (ClearableField $field): void {
-    $data = (new UpdateDOIInput(clear: [$field]))->toArray();
+    $data = new UpdateDOIInput(clear: [$field])->toArray();
 
     expect($data)->toHaveKey($field->value);
     expect($data[$field->value])->toBeNull();
@@ -25,13 +25,13 @@ it('sends a cleared field as null', function (ClearableField $field): void {
 ]);
 
 it('clears the publisher by sending a null name', function (): void {
-    $data = (new UpdateDOIInput(clear: [ClearableField::PUBLISHER]))->toArray();
+    $data = new UpdateDOIInput(clear: [ClearableField::PUBLISHER])->toArray();
 
     expect($data)->toBe(['publisher' => ['name' => null]]);
 });
 
 it('does not refuse an update that only clears a field', function (): void {
-    expect(fn (): array => (new UpdateDOIInput(clear: [ClearableField::LANGUAGE]))->toArray())
+    expect(fn (): array => new UpdateDOIInput(clear: [ClearableField::LANGUAGE])->toArray())
         ->not->toThrow(InvalidArgumentException::class);
 });
 
@@ -41,10 +41,10 @@ it('still refuses an update that neither sets nor clears anything', function ():
 });
 
 it('combines set and cleared fields', function (): void {
-    $data = (new UpdateDOIInput(
+    $data = new UpdateDOIInput(
         version: '2.0',
         clear: [ClearableField::LANGUAGE, ClearableField::URL],
-    ))->toArray();
+    )->toArray();
 
     expect($data)->toBe([
         'version' => '2.0',

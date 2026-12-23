@@ -165,7 +165,7 @@ it('sends cleared fields as null and leaves unset fields out of the request', fu
         clear: [ClearableField::LANGUAGE, ClearableField::PUBLISHER],
     );
 
-    $attributes = (new UpdateDOI('10.82785/s88d-4c47', $doiInput))->body()->all()['data']['attributes'];
+    $attributes = new UpdateDOI('10.82785/s88d-4c47', $doiInput)->body()->all()['data']['attributes'];
 
     expect($attributes)->toBe([
         'titles' => [['title' => 'Kept title']],

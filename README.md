@@ -144,6 +144,7 @@ $results = $response->dto();
 ### Create a DOI
 
 ```php
+use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\CreateDOIInput;
 use VincentAuger\DataCiteSdk\Data\Metadata\Creator;
 use VincentAuger\DataCiteSdk\Data\Metadata\Title;
@@ -198,7 +199,6 @@ $draft->types;           // null
 use VincentAuger\DataCiteSdk\Data\UpdateDOIInput;
 
 $input = new UpdateDOIInput(
-    doi: '10.5438/example-doi',
     titles: [new Title('Updated Title')],
     // ... other updated fields
 );
