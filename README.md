@@ -216,6 +216,18 @@ $request = (new UpdateDOI('10.5438/example-doi', $input))
 $response = $datacite->send($request);
 ```
 
+DataCite keeps any field an update leaves out, so a `null` argument means "leave unchanged". To remove a single value, list it in `clear`:
+
+```php
+use VincentAuger\DataCiteSdk\Enums\ClearableField;
+
+$input = new UpdateDOIInput(
+    clear: [ClearableField::LANGUAGE, ClearableField::VERSION],
+);
+```
+
+`language`, `version`, `url`, `publicationYear` and `publisher` can be cleared. DataCite still validates the result, so mandatory fields (`url`, `publicationYear`, `publisher`) can only be cleared on a draft. To empty a list such as `subjects`, pass `[]`.
+
 ### Delete a DOI
 
 ```php

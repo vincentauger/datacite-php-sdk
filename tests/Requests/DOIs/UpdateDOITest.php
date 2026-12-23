@@ -7,9 +7,11 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use VincentAuger\DataCiteSdk\Data\Affiliations\PublisherData;
 use VincentAuger\DataCiteSdk\Data\DOIData;
+use VincentAuger\DataCiteSdk\Data\Metadata\Title;
 use VincentAuger\DataCiteSdk\Data\UpdateDOIInput;
 use VincentAuger\DataCiteSdk\DataCite;
 use VincentAuger\DataCiteSdk\Enums\ApiVersion;
+use VincentAuger\DataCiteSdk\Enums\ClearableField;
 use VincentAuger\DataCiteSdk\Requests\DOIs\UpdateDOI;
 
 it('throws exception when using public API for member-only endpoint', function (): void {
@@ -155,4 +157,51 @@ it('keeps affiliation and publisher identifiers from an update response', functi
         ->and($doi->creators[0]->affiliation)->toHaveCount(1)
         ->and($doi->creators[0]->affiliation[0]->affiliationIdentifier)->toBe('https://ror.org/02qa1x782')
         ->and($doi->creators[0]->affiliation[0]->affiliationIdentifierScheme)->toBe('ROR');
+});
+
+it('sends cleared fields as null and leaves unset fields out of the request', function (): void {
+    $doiInput = new UpdateDOIInput(
+        titles: [new Title('Kept title')],
+        clear: [ClearableField::LANGUAGE, ClearableField::PUBLISHER],
+    );
+
+    $attributes = (new UpdateDOI('10.82785/s88d-4c47', $doiInput))->body()->all()['data']['attributes'];
+
+    expect($attributes)->toBe([
+        'titles' => [['title' => 'Kept title']],
+        'language' => null,
+        'publisher' => ['name' => null],
+    ]);
+});
+
+it('can clear single values of a draft doi via the member API endpoint', function (): void {
+
+    $mockClient = new MockClient([
+        UpdateDOI::class => MockResponse::fixture('member/updatedoi_clear'),
+    ]);
+
+    $client = $this->getMemberApiClient();
+    $client->withMockClient($mockClient);
+
+    $doiInput = new UpdateDOIInput(clear: [
+        ClearableField::LANGUAGE,
+        ClearableField::VERSION,
+        ClearableField::URL,
+        ClearableField::PUBLICATION_YEAR,
+        ClearableField::PUBLISHER,
+    ]);
+
+    $response = $client->send(new UpdateDOI('10.82785/s88d-4c47', $doiInput));
+
+    expect($response->status())->toBe(200);
+
+    /** @var DOIData $dto */
+    $dto = $response->dto();
+
+    expect($dto->state)->toBe('draft')
+        ->and($dto->language)->toBeNull()
+        ->and($dto->version)->toBeNull()
+        ->and($dto->url)->toBeNull()
+        ->and($dto->publicationYear)->toBeNull()
+        ->and($dto->publisher)->toBeNull();
 });

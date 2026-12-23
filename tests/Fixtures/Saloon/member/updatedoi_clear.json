@@ -1,0 +1,30 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Date": "Wed, 23 Dec 2026 19:37:28 GMT",
+        "Content-Type": "application\/json; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "Connection": "keep-alive",
+        "Status": "200 OK",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "vary": "Accept,X-Requested-With,Accept-Encoding",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-permitted-cross-domain-policies": "none",
+        "x-xss-protection": "0",
+        "x-credential-username": "mpqm.qldnec",
+        "x-request-id": "08260f3b-6c60-4982-9b9d-d125b6d9620e",
+        "etag": "W\/\"e1e1f9c25e73218b529f0de7dfea58f7\"",
+        "x-frame-options": "SAMEORIGIN",
+        "x-runtime": "0.155047",
+        "x-content-type-options": "nosniff",
+        "X-Powered-By": "Phusion Passenger(R) 6.2.1",
+        "Server": "nginx\/1.28.3 + Phusion Passenger(R) 6.2.1",
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Accept,Access-Control-Allow-Origin,Access-Control-Expose-Headers,Access-Control-Allow-Methods,Access-Control-Allow-Headers,Authorization,Cache-Control,Content-Type,DNT,If-Modified-Since,Keep-Alive,Origin,User-Agent,X-Mx-ReqToken,X-Requested-With",
+        "Access-Control-Expose-Headers": "Authorization",
+        "X-LupoVersion": "5.99"
+    },
+    "data": "{\"data\":{\"id\":\"10.82785\/s88d-4c47\",\"type\":\"dois\",\"attributes\":{\"doi\":\"10.82785\/s88d-4c47\",\"prefix\":\"10.82785\",\"suffix\":\"s88d-4c47\",\"identifiers\":[],\"alternateIdentifiers\":[],\"creators\":[],\"titles\":[],\"publisher\":null,\"container\":{},\"publicationYear\":null,\"subjects\":[],\"contributors\":[],\"dates\":[],\"language\":null,\"types\":{},\"relatedIdentifiers\":[],\"relatedItems\":[],\"sizes\":[],\"formats\":[],\"version\":null,\"rightsList\":[],\"descriptions\":[],\"geoLocations\":[],\"fundingReferences\":[],\"xml\":\"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuODI3ODUvUzg4RC00QzQ3PC9pZGVudGlmaWVyPgogIDxjcmVhdG9ycy8+CiAgPHRpdGxlcy8+CiAgPHB1Ymxpc2hlci8+CiAgPHB1YmxpY2F0aW9uWWVhci8+CiAgPHNpemVzLz4KICA8Zm9ybWF0cy8+CiAgPHZlcnNpb24vPgo8L3Jlc291cmNlPgo=\",\"url\":null,\"contentUrl\":null,\"metadataVersion\":1,\"schemaVersion\":\"http:\/\/datacite.org\/schema\/kernel-4\",\"source\":\"api\",\"isActive\":false,\"state\":\"draft\",\"reason\":null,\"landingPage\":null,\"viewCount\":0,\"viewsOverTime\":[],\"downloadCount\":0,\"downloadsOverTime\":[],\"referenceCount\":0,\"citationCount\":0,\"citationsOverTime\":[],\"partCount\":0,\"partOfCount\":0,\"versionCount\":0,\"versionOfCount\":0,\"created\":\"2026-12-23T19:36:43.000Z\",\"registered\":null,\"published\":\"\",\"updated\":\"2026-12-23T19:37:28.000Z\"},\"relationships\":{\"client\":{\"data\":{\"id\":\"mpqm.qldnec\",\"type\":\"clients\"}},\"provider\":{\"data\":{\"id\":\"mpqm\",\"type\":\"providers\"}},\"media\":{\"data\":{\"id\":\"10.82785\/s88d-4c47\",\"type\":\"media\"}},\"references\":{\"data\":[]},\"citations\":{\"data\":[]},\"parts\":{\"data\":[]},\"partOf\":{\"data\":[]},\"versions\":{\"data\":[]},\"versionOf\":{\"data\":[]}}}}",
+    "context": []
+}
